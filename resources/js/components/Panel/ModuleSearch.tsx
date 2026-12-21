@@ -3,10 +3,15 @@ import Icon from './Icon';
 import { modules, tabs, type Tab } from './tabs';
 import type { TabControls } from './useTabs';
 
+function searchText(text: string) {
+    return text.trim().toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
+}
+
 export default function ModuleSearch({ visit }: Pick<TabControls, 'visit'>) {
     const dialog = useRef<HTMLDialogElement>(null);
     const [query, setQuery] = useState('');
-    const results = modules.filter((id) => tabs[id].label.toLowerCase().includes(query.trim().toLowerCase()));
+    const term = searchText(query);
+    const results = modules.filter((id) => searchText(tabs[id].label).includes(term));
 
     useEffect(() => {
         function shortcut(event: KeyboardEvent) {

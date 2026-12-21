@@ -20,17 +20,17 @@ export default function TabBar({ active, open, visit, close, pending }: TabContr
     }
 
     return (
-        <div className="relative flex shrink-0 items-center gap-2 border-b border-primary-border/60 bg-linear-to-r from-tabs-start via-tabs-middle to-tabs-end pr-3 sm:pr-4">
+        <div className="relative flex min-h-[var(--tab-bar)] shrink-0 items-center gap-2 border-b border-primary-border/60 bg-linear-to-r from-tabs-start via-tabs-middle to-tabs-end pr-3 sm:pr-4">
             <div
                 role="tablist"
                 aria-label="Pestañas del panel"
-                className="flex min-w-0 flex-1 gap-2 overflow-x-auto px-3 py-1 sm:px-4 [scrollbar-width:thin]"
+                className="flex min-w-0 flex-1 gap-2 overflow-x-auto px-3 py-0.5 sm:px-4 [scrollbar-width:thin]"
             >
                 {open.map((id) => (
                     <div
                         key={id}
                         role="presentation"
-                        className={`flex h-9 w-36 shrink-0 items-center overflow-hidden rounded-lg border border-surface/75 shadow-tab sm:w-43 ${id === active ? 'border-b-primary-active bg-linear-to-br from-surface to-primary-tint text-link inset-shadow-tab-active' : 'bg-surface/40 text-primary-deep hover:bg-surface/80'}`}
+                        className={`flex h-[var(--tab-height)] w-36 shrink-0 items-center overflow-hidden rounded-lg border border-surface/75 shadow-tab sm:w-43 ${id === active ? 'border-b-primary-active bg-linear-to-br from-surface to-primary-tint text-link inset-shadow-tab-active' : 'bg-surface/40 text-primary-deep hover:bg-surface/80'}`}
                     >
                         <button
                             type="button"
@@ -49,7 +49,7 @@ export default function TabBar({ active, open, visit, close, pending }: TabContr
                         {id !== 'Dashboard' && (
                             <button
                                 type="button"
-                                className="mr-1 grid size-8 cursor-pointer place-items-center rounded-md hover:bg-primary-tint"
+                                className="mr-1 grid aspect-square h-full cursor-pointer place-items-center rounded-md hover:bg-primary-tint"
                                 aria-label={'Cerrar ' + tabs[id].label}
                                 onClick={() => close(id)}
                             >

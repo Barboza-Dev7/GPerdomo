@@ -20,7 +20,7 @@ function Panel({ id, page }: { id: Tab; page?: ReactElement }) {
             aria-labelledby={'tab-' + id}
             hidden={!page}
             tabIndex={0}
-            className="h-full overflow-auto p-4 focus-visible:-outline-offset-2 sm:p-6"
+            className="h-full overflow-auto p-[var(--workspace-padding)] focus-visible:-outline-offset-2"
         >
             {content && cloneElement(content, { key: id })}
         </section>

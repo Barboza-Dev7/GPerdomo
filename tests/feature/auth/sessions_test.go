@@ -1,4 +1,4 @@
-package feature_test
+package auth_test
 
 import (
 	"net/url"

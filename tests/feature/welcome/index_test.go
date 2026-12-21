@@ -1,4 +1,4 @@
-package feature_test
+package welcome_test
 
 import (
 	"testing"

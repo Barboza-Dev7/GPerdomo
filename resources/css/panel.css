@@ -1,6 +1,11 @@
 .gp-panel {
-    --rail: 5rem;
-    --bar: 4.25rem;
+    /* Proporciones de referencia para un área visible de 1536 × 825. */
+    --rail: clamp(3.75rem, 4.6875vw, 6rem);
+    --rail-open: min(100vw, clamp(16rem, 11rem + 6.25vw, 21rem));
+    --bar: clamp(3.5rem, 7.76dvh, 5rem);
+    --tab-bar: clamp(2.25rem, 4.85dvh, 3rem);
+    --tab-height: calc(var(--tab-bar) * 0.8);
+    --workspace-padding: clamp(1rem, 1.5625vw, 2rem);
     background: var(--color-background);
 }
 .gp-panel :focus-visible {
@@ -24,8 +29,18 @@
     mask-image: linear-gradient(90deg, transparent 15%, black 50%, black 70%, transparent 91%);
 }
 .gp-rail {
-    padding-inline: 1rem;
+    --rail-padding: calc((var(--rail) - 3rem) / 2);
+    padding-inline: var(--rail-padding);
     background: var(--sidebar-gradient);
+}
+.gp-rail[data-expanded='true'] {
+    --rail-padding: 1rem;
+}
+.gp-mark {
+    width: clamp(2rem, var(--rail) * 0.56, 3rem);
+}
+.gp-rail[data-expanded='true'] .gp-mark {
+    width: min(32%, 5rem);
 }
 .gp-nav-item[aria-current] {
     color: var(--color-surface);

@@ -21,17 +21,18 @@ export default function Sidebar({ active, visit, expanded, toggle }: Props) {
             )}
             <nav
                 id="navigation"
+                data-expanded={expanded}
                 aria-label="Navegación principal"
-                className={`gp-rail fixed inset-y-0 left-0 flex flex-col overflow-x-hidden overflow-y-auto text-surface motion-safe:transition-[width] ${expanded ? 'z-40 w-68 shadow-2xl' : 'z-20 hidden md:flex md:w-[var(--rail)]'}`}
+                className={`gp-rail fixed inset-y-0 left-0 flex flex-col overflow-x-hidden overflow-y-auto text-surface motion-safe:transition-[width] ${expanded ? 'z-40 w-[var(--rail-open)] shadow-2xl' : 'z-20 hidden md:flex md:w-[var(--rail)]'}`}
             >
                 <button
                     type="button"
                     onClick={toggle}
                     aria-expanded={expanded}
                     aria-label={expanded ? 'Contraer menú' : 'Expandir menú'}
-                    className="-mx-4 mb-6 flex h-[var(--bar)] shrink-0 cursor-pointer items-center gap-3 border-b border-surface/10 px-4 text-left"
+                    className="-mx-[var(--rail-padding)] mb-[var(--workspace-padding)] flex h-[var(--bar)] shrink-0 cursor-pointer items-center gap-3 border-b border-surface/10 px-[var(--rail-padding)] text-left"
                 >
-                    <Logo className={`shrink-0 ${expanded ? 'w-20' : 'w-11'}`} />
+                    <Logo className="gp-mark shrink-0" />
                     {expanded && (
                         <>
                             <span className="shrink-0 border-l border-surface/30 pl-3 text-2xl leading-none tracking-tight">
