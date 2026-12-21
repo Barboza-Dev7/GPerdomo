@@ -1,6 +1,8 @@
 package bootstrap
 
 import (
+	"crypto/rand"
+
 	laravel "go.laravel.com"
 	"go.laravel.com/auth"
 	"go.laravel.com/config"
@@ -33,8 +35,9 @@ func Options() laravel.Options {
 			m.Web.Append(auth.Session[models.User]{})
 
 			m.Web.Append(inertia.Middleware{
-				Share:     share,
-				ErrorPage: "Error",
+				Share:          share,
+				ErrorPage:      "Error",
+				EncryptHistory: true,
 			})
 		},
 		Views: resources.Views,
@@ -54,8 +57,19 @@ func Options() laravel.Options {
 }
 
 func share(r *web.Request) (inertia.Props, error) {
-	return inertia.Props{
+	props := inertia.Props{
 		"name":   config.From(r).App.Name,
 		"status": r.Session().Get("status"),
-	}, nil
+	}
+	if user := models.CurrentUser(r); user != nil {
+		// Keep browser storage scoped to this login without exposing the session ID.
+		key, _ := r.Session().Get("panel_key").(string)
+		if key == "" {
+			key = rand.Text()
+			r.Session().Put("panel_key", key)
+		}
+		props["panelKey"] = key
+		props["userName"] = user.Name
+	}
+	return props, nil
 }
