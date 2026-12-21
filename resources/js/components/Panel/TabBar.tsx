@@ -20,13 +20,17 @@ export default function TabBar({ active, open, visit, close, pending }: TabContr
     }
 
     return (
-        <div className="relative flex items-center gap-2 border-b border-slate-200 bg-white px-3 sm:px-6">
-            <div role="tablist" aria-label="Pestañas del panel" className="flex min-w-0 gap-1 overflow-x-auto py-1">
+        <div className="relative flex shrink-0 items-center gap-2 border-b border-primary-border/60 bg-linear-to-r from-tabs-start via-tabs-middle to-tabs-end pr-3 sm:pr-4">
+            <div
+                role="tablist"
+                aria-label="Pestañas del panel"
+                className="flex min-w-0 flex-1 gap-2 overflow-x-auto px-3 py-1 sm:px-4 [scrollbar-width:thin]"
+            >
                 {open.map((id) => (
                     <div
                         key={id}
                         role="presentation"
-                        className={`flex shrink-0 items-center rounded-lg border-b-2 ${id === active ? 'border-blue-600 bg-blue-50 text-blue-700' : 'border-transparent text-slate-600 hover:bg-slate-50'}`}
+                        className={`flex h-9 w-36 shrink-0 items-center overflow-hidden rounded-lg border border-surface/75 shadow-tab sm:w-43 ${id === active ? 'border-b-primary-active bg-linear-to-br from-surface to-primary-tint text-link inset-shadow-tab-active' : 'bg-surface/40 text-primary-deep hover:bg-surface/80'}`}
                     >
                         <button
                             type="button"
@@ -37,15 +41,15 @@ export default function TabBar({ active, open, visit, close, pending }: TabContr
                             tabIndex={id === active ? 0 : -1}
                             onClick={() => visit(id)}
                             onKeyDown={(e) => navigate(e, id)}
-                            className="flex h-10 cursor-pointer items-center gap-2 rounded-lg px-3 text-sm font-semibold focus-visible:-outline-offset-2"
+                            className="flex h-full min-w-0 flex-1 cursor-pointer items-center gap-2.5 rounded-lg pl-4 pr-1 text-[13px] font-semibold focus-visible:-outline-offset-2"
                         >
-                            <Icon name={tabs[id].icon} className="size-4" />
-                            {tabs[id].label}
+                            <Icon name={tabs[id].icon} className="size-[19px] shrink-0" />
+                            <span className="truncate">{tabs[id].label}</span>
                         </button>
                         {id !== 'Dashboard' && (
                             <button
                                 type="button"
-                                className="mr-1 grid size-8 cursor-pointer place-items-center rounded-md hover:bg-blue-100"
+                                className="mr-1 grid size-8 cursor-pointer place-items-center rounded-md hover:bg-primary-tint"
                                 aria-label={'Cerrar ' + tabs[id].label}
                                 onClick={() => close(id)}
                             >
@@ -70,16 +74,16 @@ export default function TabBar({ active, open, visit, close, pending }: TabContr
                 <summary
                     aria-label="Abrir pestaña"
                     title="Abrir pestaña"
-                    className="grid size-9 cursor-pointer list-none place-items-center rounded-lg text-slate-600 hover:bg-slate-100"
+                    className="grid size-8 cursor-pointer list-none place-items-center rounded-full border border-surface/80 bg-surface/45 text-primary-deep shadow-tab hover:bg-surface hover:text-primary-active"
                 >
                     <Icon name="plus" />
                 </summary>
-                <div className="absolute top-full right-0 z-20 mt-1 w-52 rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl">
+                <div className="absolute top-full right-0 z-20 mt-1 w-52 rounded-xl border border-border bg-surface p-1.5 shadow-xl">
                     {modules.map((id) => (
                         <button
                             key={id}
                             type="button"
-                            className="flex w-full cursor-pointer items-center gap-3 rounded-lg p-3 text-sm hover:bg-blue-50"
+                            className="flex w-full cursor-pointer items-center gap-3 rounded-lg p-3 text-sm hover:bg-primary-soft"
                             onClick={(e) => {
                                 e.currentTarget.closest('details')?.removeAttribute('open');
                                 visit(id);
@@ -92,7 +96,7 @@ export default function TabBar({ active, open, visit, close, pending }: TabContr
                 </div>
             </details>
             {pending && (
-                <span role="status" className="ml-auto text-xs text-blue-700">
+                <span role="status" className="ml-auto text-xs text-link">
                     Cargando…
                 </span>
             )}

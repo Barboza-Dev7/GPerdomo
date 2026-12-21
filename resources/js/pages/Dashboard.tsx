@@ -5,23 +5,22 @@ import AppLayout from '../layouts/AppLayout';
 
 export default function Dashboard({ userName }: { userName: string }) {
     return (
-        <div className="mx-auto max-w-6xl">
-            <div className="relative isolate overflow-hidden rounded-3xl bg-linear-to-br from-[#0f2035] via-[#123769] to-blue-600 px-7 py-12 text-white sm:p-14">
-                <div
-                    aria-hidden="true"
-                    className="absolute -top-20 -right-36 -z-10 h-112 w-150 -rotate-45 rounded-[50%] border border-sky-200/40 shadow-[0_0_50px_#3991ff,inset_0_0_50px_#3991ff]"
-                />
-                <p className="mb-5 flex items-center gap-3 text-xs font-semibold tracking-[0.18em] text-blue-100 uppercase">
-                    <span className="h-0.5 w-8 bg-blue-400" />
-                    Portal interno
+        <div className="rounded-2xl border border-border bg-surface shadow-sm">
+            <div className="p-6 sm:p-8">
+                <p className="mb-3 flex items-center gap-3 text-xs font-bold tracking-[0.18em] text-link uppercase">
+                    <span className="h-0.5 w-8 bg-primary-hover" />
+                    Grupo Perdomo
                 </p>
-                <h1 className="text-4xl font-semibold tracking-tight wrap-anywhere sm:text-5xl">
-                    Bienvenido, {userName}
-                    <span className="text-blue-300">.</span>
+                <h1 className="text-2xl leading-tight tracking-tight wrap-anywhere text-heading">
+                    Bienvenido,{' '}
+                    <strong className="font-semibold">
+                        {userName}
+                        <span className="text-primary-active">.</span>
+                    </strong>
                 </h1>
                 <Link
                     href={tabs.Profile.url}
-                    className="mt-9 inline-flex items-center gap-4 rounded-xl bg-white px-5 py-3 text-sm font-semibold text-blue-900 hover:bg-blue-50"
+                    className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-link hover:underline"
                 >
                     Ver mi perfil <Icon name="arrow" className="size-4" />
                 </Link>

@@ -21,8 +21,8 @@ export function Arrow() {
 export default function LoginForm({ onBack }: { onBack: () => void }) {
     const [visible, setVisible] = useState(false);
     const field =
-        'w-full rounded-xl border border-white/25 bg-[#0b2347]/90 py-3.5 pr-12 pl-12 text-base text-white placeholder:text-slate-400 outline-none transition focus:border-blue-400 focus:ring-3 focus:ring-blue-400/20';
-    const icon = 'pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-blue-200';
+        'w-full rounded-xl border border-surface/25 bg-login-field/90 py-3.5 pr-12 pl-12 text-base text-surface placeholder:text-placeholder outline-none transition focus:border-primary-highlight focus:ring-3 focus:ring-primary-highlight/20';
+    const icon = 'pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-primary-border';
 
     return (
         <Form action="/login" method="post" resetOnError={['password']} onError={() => setVisible(false)}>
@@ -32,7 +32,7 @@ export default function LoginForm({ onBack }: { onBack: () => void }) {
                         disabled={processing}
                         type="button"
                         onClick={onBack}
-                        className="group inline-flex min-h-10 cursor-pointer items-center gap-2 rounded text-sm font-medium text-blue-200 hover:text-white"
+                        className="group inline-flex min-h-10 cursor-pointer items-center gap-2 rounded text-sm font-medium text-primary-border hover:text-surface"
                     >
                         <span className="rotate-180 motion-safe:transition-transform group-hover:-translate-x-1">
                             <Arrow />
@@ -40,7 +40,7 @@ export default function LoginForm({ onBack }: { onBack: () => void }) {
                         Volver
                     </button>
                     <h1 className="mt-3 mb-7 text-[clamp(2rem,5vw,3.5rem)] leading-tight font-semibold tracking-[-0.05em]">
-                        Iniciar sesión<span className="text-blue-400">.</span>
+                        Iniciar sesión<span className="text-primary-highlight">.</span>
                     </h1>
                     <label htmlFor="email" className="text-sm font-medium">
                         Correo electrónico
@@ -96,7 +96,7 @@ export default function LoginForm({ onBack }: { onBack: () => void }) {
                         <button
                             type="button"
                             aria-label={visible ? 'Ocultar contraseña' : 'Mostrar contraseña'}
-                            className="absolute inset-y-1 right-1 grid w-11 cursor-pointer place-items-center rounded-lg text-blue-200 hover:text-white"
+                            className="absolute inset-y-1 right-1 grid w-11 cursor-pointer place-items-center rounded-lg text-primary-border hover:text-surface"
                             onClick={() => setVisible(!visible)}
                         >
                             <svg
@@ -115,7 +115,7 @@ export default function LoginForm({ onBack }: { onBack: () => void }) {
                         </button>
                     </div>
                     {(errors.email || errors.password) && (
-                        <p className="mt-3 text-sm text-rose-200" role="alert">
+                        <p className="mt-3 text-sm text-danger-light" role="alert">
                             {errors.email?.startsWith('Too many login attempts')
                                 ? 'Demasiados intentos. Vuelve a intentarlo en un minuto.'
                                 : 'Revisa tu correo y contraseña e inténtalo de nuevo.'}
@@ -124,7 +124,7 @@ export default function LoginForm({ onBack }: { onBack: () => void }) {
                     <button
                         type="submit"
                         disabled={processing}
-                        className="mt-6 flex min-h-14 w-full cursor-pointer hover:bg-blue-500 disabled:cursor-wait disabled:opacity-70 items-center justify-center gap-4 rounded-xl border border-white/15 bg-[#2563eb] font-semibold shadow-lg shadow-blue-950/30"
+                        className="mt-6 flex min-h-14 w-full cursor-pointer hover:bg-primary-hover disabled:cursor-wait disabled:opacity-70 items-center justify-center gap-4 rounded-xl border border-surface/15 bg-primary font-semibold shadow-lg shadow-primary-deep/30"
                     >
                         {processing ? 'Ingresando…' : 'Ingresar'} <Arrow />
                     </button>

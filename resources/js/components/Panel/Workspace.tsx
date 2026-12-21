@@ -20,7 +20,7 @@ function Panel({ id, page }: { id: Tab; page?: ReactElement }) {
             aria-labelledby={'tab-' + id}
             hidden={!page}
             tabIndex={0}
-            className="h-full overflow-auto p-4 focus-visible:-outline-offset-2 sm:p-8 lg:p-10"
+            className="h-full overflow-auto p-4 focus-visible:-outline-offset-2 sm:p-6"
         >
             {content && cloneElement(content, { key: id })}
         </section>
@@ -29,7 +29,7 @@ function Panel({ id, page }: { id: Tab; page?: ReactElement }) {
 
 export default function Workspace({ active, open, children }: Props) {
     return (
-        <main className="min-h-0 flex-1">
+        <main className="min-h-0 flex-1 bg-background">
             {open.map((id) => (
                 <Panel key={id} id={id} page={id === active ? children : undefined} />
             ))}

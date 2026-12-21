@@ -18,7 +18,7 @@ export default function AccountMenu({ userName, visit }: Props) {
         .join('')
         .toUpperCase();
     const option =
-        'block w-full cursor-pointer rounded-lg px-4 py-3 text-left font-medium hover:bg-white/10 focus-visible:bg-white/10 focus-visible:outline-white';
+        'block w-full cursor-pointer rounded-lg px-4 py-3 text-left font-medium hover:bg-primary-soft focus-visible:bg-surface/10 focus-visible:outline-primary-hover';
 
     useEffect(() => {
         function dismiss(event: Event) {
@@ -44,7 +44,7 @@ export default function AccountMenu({ userName, visit }: Props) {
     return (
         <details
             ref={menu}
-            className="group relative ml-auto min-w-0"
+            className="group relative min-w-0 max-sm:shrink-0"
             onKeyDown={(event) => {
                 if (event.key === 'Escape' && event.currentTarget.open) {
                     event.stopPropagation();
@@ -54,18 +54,18 @@ export default function AccountMenu({ userName, visit }: Props) {
         >
             <summary
                 aria-label={'Opciones de la cuenta de ' + userName}
-                className="flex cursor-pointer list-none items-center gap-2.5 rounded-full border border-blue-100 bg-white py-1.5 pr-3 pl-2 text-sm font-semibold shadow-sm hover:border-blue-300 group-open:ring-2 group-open:ring-blue-100"
+                className="gp-glass flex cursor-pointer list-none items-center gap-2.5 rounded-full pr-2 pl-1 text-sm font-semibold sm:pr-3 sm:pl-1"
             >
-                <span className="grid size-9 shrink-0 place-items-center rounded-full bg-blue-100 font-bold text-blue-600">
+                <span className="grid size-8 shrink-0 place-items-center rounded-full bg-linear-to-br from-surface to-primary-tint font-bold text-avatar">
                     {initials}
                 </span>
-                <span className="max-w-48 truncate">{userName}</span>
+                <span className="hidden max-w-48 truncate lg:block">{userName}</span>
                 <Icon
                     name="chevron"
                     className="size-4 shrink-0 motion-safe:transition-transform group-open:rotate-180"
                 />
             </summary>
-            <div className="absolute top-full right-0 z-30 mt-2 w-40 rounded-xl bg-[#1e3a5f] p-1.5 text-white shadow-xl">
+            <div className="absolute top-full right-0 z-30 mt-2 w-48 rounded-xl border border-border bg-surface p-1.5 text-navy shadow-lg">
                 <button
                     type="button"
                     className={option}

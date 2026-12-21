@@ -9,3 +9,154 @@
 @theme {
     --font-sans: system-ui, sans-serif;
 }
+
+@theme static {
+    /* Marca */
+    --color-navy: #0f2035;
+    --color-primary: #2563eb;
+    --color-primary-dark: #1d50ce;
+    --color-primary-light: #327afa;
+    --color-accent: #36bbff;
+    --color-focus: #419cff;
+    --color-progress: #f53003;
+
+    /* Superficies y texto */
+    --color-surface: #fff;
+    --color-glass-edge: #ffffff40;
+    --color-background: #f1f5f9;
+    --color-border: var(--color-slate-200);
+    --color-muted: var(--color-slate-500);
+    --color-placeholder: var(--color-slate-400);
+    --color-heading: #071b45;
+    --color-ink: var(--color-slate-900);
+    --color-overlay: var(--color-slate-950);
+    --color-dialog-overlay: #031331;
+    --color-popover: #102952;
+
+    /* Controles */
+    --color-primary-soft: var(--color-blue-50);
+    --color-primary-tint: var(--color-blue-100);
+    --color-primary-border: var(--color-blue-200);
+    --color-primary-highlight: var(--color-blue-400);
+    --color-primary-hover: var(--color-blue-500);
+    --color-primary-active: var(--color-blue-600);
+    --color-link: var(--color-blue-700);
+    --color-avatar: var(--color-blue-800);
+    --color-primary-deep: var(--color-blue-950);
+
+    /* Pestañas */
+    --color-tabs-start: #e1ecfc;
+    --color-tabs-middle: #edf4ff;
+    --color-tabs-end: #e4edfb;
+    --shadow-tab: 0 2px 4px #153d8026;
+    --inset-shadow-tab-active: inset 0 -2px 0 var(--color-primary);
+
+    /* Acceso y errores */
+    --color-login: #071933;
+    --color-login-field: #0b2347;
+    --color-danger-soft: var(--color-rose-50);
+    --color-danger-light: var(--color-rose-200);
+    --color-danger: var(--color-rose-900);
+    --color-error-title: #1b1b18;
+    --color-error-detail: #706f6c;
+}
+
+:root {
+    --header-gradient:
+        radial-gradient(ellipse 42% 230% at 68% 130%, var(--color-accent) 0%, transparent 65%),
+        linear-gradient(110deg, var(--color-navy), #123972 31%, var(--color-primary) 60%, #103985 85%, #10294f);
+    --header-waves:
+        radial-gradient(
+            ellipse 46% 220% at 31% -145%,
+            transparent 96%,
+            #cdeeff66 99.7%,
+            #ffffffaa 100%,
+            transparent 100.6%
+        ),
+        radial-gradient(
+            ellipse 51% 260% at 29% -172%,
+            transparent 99.5%,
+            #bcefff66 100%,
+            #0c296044 100.5%,
+            transparent 126%
+        ),
+        radial-gradient(
+            ellipse 53% 245% at 84% 257%,
+            transparent 95%,
+            #c2f4ff80 100%,
+            #c2f4ff30 100.5%,
+            transparent 132%
+        );
+    --sidebar-gradient:
+        radial-gradient(
+            ellipse 148% 205px at 118% 100%,
+            transparent 99%,
+            #6bcaff38 100%,
+            #398dff12 101%,
+            transparent 124%
+        ),
+        radial-gradient(ellipse 155% 177px at -32% 100%, #246cf325 70%, #449eff30 99%, transparent 100%),
+        radial-gradient(ellipse 145% 220px at 0 100%, #146bc350, transparent),
+        linear-gradient(var(--color-navy), #102b50 22%, #0b1c34 66%, #0e2950);
+    --nav-active-shadow: inset 0 1px 0 var(--color-glass-edge), 0 5px 16px -5px #1468ff99;
+    --header-shade: linear-gradient(90deg, var(--color-navy), #102950bf 42%, transparent 72%);
+    --login-sky:
+        radial-gradient(ellipse at 85% 42%, #154eac, transparent 49%),
+        linear-gradient(120deg, #07142d, #081f4a 68%, #0a3372);
+    --login-orbit:
+        linear-gradient(118deg, #030e32 3%, transparent 18% 30%, #03123599 54%),
+        radial-gradient(ellipse closest-side, #09183a 59%, #072469 82%, #194cd6 93%, #4e9bff 98%, #adfaff 99.9%);
+    --login-glow: -12px -18px 75px #167dff6b;
+    --login-shade:
+        linear-gradient(0deg, #030c21 0%, transparent 30%, transparent 80%, #03143266),
+        linear-gradient(105deg, #05132b 6%, #061632b3 33%, transparent 67%);
+    --login-shade-mobile: linear-gradient(#041431bb, #05122a88 58%, transparent 76%, #030e25 98%);
+}
+
+.gp-sky {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    background: var(--login-sky);
+}
+.gp-orbit {
+    position: absolute;
+    width: 92vw;
+    aspect-ratio: 1.7;
+    left: 46%;
+    top: 46%;
+    transform: translateY(-50%) rotate(-45deg);
+    border-radius: 50%;
+    background: var(--login-orbit);
+    box-shadow: var(--login-glow);
+}
+.gp-orbit::before,
+.gp-orbit::after {
+    content: '';
+    position: absolute;
+    inset: 8% -8% -12% 11%;
+    border-radius: 50%;
+    background: inherit;
+    transform: rotate(9deg);
+}
+.gp-orbit::after {
+    inset: 18% -14% -24% 20%;
+    transform: rotate(20deg);
+}
+.gp-sky::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--login-shade);
+}
+@media (max-width: 900px) {
+    .gp-orbit {
+        width: 170vw;
+        left: 23%;
+        top: 83%;
+    }
+    .gp-sky::after {
+        background: var(--login-shade-mobile);
+    }
+}

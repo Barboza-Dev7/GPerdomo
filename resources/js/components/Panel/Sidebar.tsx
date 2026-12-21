@@ -1,3 +1,4 @@
+import Logo from '../Logo';
 import Icon from './Icon';
 import { modules, tabs } from './tabs';
 import type { TabControls } from './useTabs';
@@ -9,28 +10,37 @@ interface Props extends Pick<TabControls, 'active' | 'visit'> {
 
 export default function Sidebar({ active, visit, expanded, toggle }: Props) {
     return (
-        <div className="shrink-0 md:w-20">
+        <div className="shrink-0 md:w-[var(--rail)]">
             {expanded && (
                 <button
                     type="button"
                     aria-label="Cerrar navegación"
                     onClick={toggle}
-                    className="fixed inset-0 z-30 bg-slate-950/40 md:hidden"
+                    className="fixed inset-0 z-30 bg-overlay/40 md:hidden"
                 />
             )}
             <nav
                 id="navigation"
                 aria-label="Navegación principal"
-                className={`fixed inset-y-0 left-0 z-40 flex flex-col overflow-x-hidden overflow-y-auto bg-[#0f2035] p-3 text-white motion-safe:transition-[width] ${expanded ? 'w-60 shadow-xl' : 'hidden md:flex md:w-20'}`}
+                className={`gp-rail fixed inset-y-0 left-0 flex flex-col overflow-x-hidden overflow-y-auto text-surface motion-safe:transition-[width] ${expanded ? 'z-40 w-68 shadow-2xl' : 'z-20 hidden md:flex md:w-[var(--rail)]'}`}
             >
                 <button
                     type="button"
                     onClick={toggle}
                     aria-expanded={expanded}
                     aria-label={expanded ? 'Contraer menú' : 'Expandir menú'}
-                    className="mb-7 grid size-14 cursor-pointer place-items-center rounded-xl text-blue-100 hover:bg-white/10"
+                    className="-mx-4 mb-6 flex h-[var(--bar)] shrink-0 cursor-pointer items-center gap-3 border-b border-surface/10 px-4 text-left"
                 >
-                    <Icon name={expanded ? 'close' : 'menu'} className="size-6" />
+                    <Logo className={`shrink-0 ${expanded ? 'w-20' : 'w-11'}`} />
+                    {expanded && (
+                        <>
+                            <span className="shrink-0 border-l border-surface/30 pl-3 text-2xl leading-none tracking-tight">
+                                Grupo
+                                <strong className="block">Perdomo</strong>
+                            </span>
+                            <Icon name="chevron" className="ml-auto size-4 shrink-0 rotate-90" />
+                        </>
+                    )}
                 </button>
                 {modules.map((id) => (
                     <button
@@ -39,13 +49,13 @@ export default function Sidebar({ active, visit, expanded, toggle }: Props) {
                         title={tabs[id].label}
                         aria-label={tabs[id].label}
                         aria-current={active === id ? 'page' : undefined}
-                        className={`mb-2 flex h-14 cursor-pointer items-center gap-3 rounded-xl px-4 text-sm font-medium ${active === id ? 'bg-blue-600 text-white' : 'text-slate-300 hover:bg-white/10'}`}
+                        className="gp-nav-item mb-2 flex h-12 px-3.5 shrink-0 cursor-pointer items-center gap-4 rounded-xl text-sm font-semibold text-primary-tint hover:bg-surface/10"
                         onClick={() => {
                             if (expanded && window.matchMedia('(width < 48rem)').matches) toggle();
                             visit(id);
                         }}
                     >
-                        <Icon name={tabs[id].icon} className="size-6 shrink-0" />
+                        <Icon name={tabs[id].icon} className="size-5 shrink-0" />
                         {expanded && <span className="whitespace-nowrap">{tabs[id].label}</span>}
                     </button>
                 ))}

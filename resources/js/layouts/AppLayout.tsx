@@ -31,7 +31,7 @@ function Panel({ children, active, userName, panelKey }: Props & { active: Tab; 
     return (
         <div
             lang="es"
-            className="flex h-dvh overflow-hidden bg-slate-100 text-[#0f2035]"
+            className="gp-panel flex h-dvh overflow-hidden text-navy"
             onKeyDown={(e) => {
                 if (e.key === 'Escape') setExpanded(false);
             }}
@@ -42,7 +42,7 @@ function Panel({ children, active, userName, panelKey }: Props & { active: Tab; 
                 <Header userName={userName} expanded={expanded} toggle={toggle} visit={controls.visit} />
                 <TabBar {...controls} />
                 {controls.failed && (
-                    <p role="alert" className="bg-rose-50 p-3 text-center text-sm text-rose-900">
+                    <p role="alert" className="bg-danger-soft p-3 text-center text-sm text-danger">
                         No se pudo abrir {tabs[controls.failed].label}.{' '}
                         <button
                             type="button"

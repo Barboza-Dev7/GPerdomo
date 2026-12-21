@@ -4,7 +4,7 @@ export const tabs = {
 } as const;
 
 export type Tab = keyof typeof tabs;
-export const modules = Object.keys(tabs) as Tab[];
+export const modules: Tab[] = (Object.keys(tabs) as Tab[]).filter((id) => id !== 'Profile');
 
 export function restoreTabs(saved: unknown, active: Tab): Tab[] {
     const previous = Array.isArray(saved)
