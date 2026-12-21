@@ -1,0 +1,78 @@
+# Backend · Laravel Go y PostgreSQL
+
+[Índice](README.md) · [Recetas](recetas.md) · [Archivos privados](acceso-y-archivos.md)
+
+## Mapa HTTP de Organización
+
+Todas las rutas se definen en [routes/web.go del módulo](../modules/organization/routes/web.go) dentro de `auth.Authenticate{}`. El nombre de ruta sirve para generar redirecciones y pruebas. La clave de Inertia identifica un componente React.
+
+| Método y URL | Nombre de ruta | Handler |
+| --- | --- | --- |
+| GET `/organizacion` | `organization.index` | `organization.Index` |
+| GET `/organizacion/empresas` | `organization.companies.index` | `companies.Index` |
+| POST `/organizacion/empresas` | `organization.companies.store` | `companies.Store` |
+| PUT `/organizacion/empresas/{company}` | `organization.companies.update` | `companies.Update` |
+| GET `/organizacion/empresas/{company}/logo` | `organization.companies.logo` | `logos.ShowCompany` |
+| GET `/organizacion/marcas` | `organization.brands.index` | `brands.Index` |
+| POST `/organizacion/marcas` | `organization.brands.store` | `brands.Store` |
+| PUT `/organizacion/marcas/{brand}` | `organization.brands.update` | `brands.Update` |
+| GET `/organizacion/marcas/{brand}/logo` | `organization.brands.logo` | `logos.ShowBrand` |
+
+Las pantallas de alta y edición usan un modal sobre el listado. La fila contiene los datos editables. No se necesita una ruta GET adicional para abrir estos dos formularios.
+
+## Contrato con React
+
+| Concepto | Prop o campo JSON | Go | PostgreSQL |
+| --- | --- | --- | --- |
+| Identificador | `id` | `ID` | `id` |
+| Razón social | `legal_name` | `Company.LegalName` | `empresas.razon_social`, 200 caracteres |
+| Nombre comercial | `trade_name` | `Company.TradeName` | `empresas.nombre_comercial`, 150, admite NULL |
+| NIT | `nit` | `Company.NIT` | `empresas.nit`, texto de hasta 20, único |
+| Nombre de marca | `name` | `Brand.Name` | `marcas.nombre`, hasta 100 |
+| Descripción | `description` | `Brand.Description` | `marcas.descripcion`, texto opcional |
+| Estado | `active` | `Active` | `activa`, verdadero por defecto |
+| Archivo entrante | `logo` | `Save.Logo` de tipo `*web.Upload` | `logo` guarda solo una ruta relativa opcional |
+| Quitar archivo | `remove_logo` | `Save.RemoveLogo` | Instrucción de edición, sin columna |
+| Imagen para lectura | `logo_url` | Prop generada en el handler | URL autenticada, sin columna |
+
+Los dos modelos tienen `created_at` y `updated_at`. `*string` permite representar NULL. `Active` usa un puntero y el tag `db:"activa,default"` para distinguir la omisión de un `false` explícito. Los servicios de actualización conservan el estado si el puntero es nulo.
+
+Los [modelos](../modules/organization/models/) definen `TableName()` y tags de columna. Los nombres de `db.Values`, `OrderBy` y las aserciones de base de datos corresponden a las **columnas físicas**. Los campos de `useForm` y los mensajes por campo corresponden al **JSON**. Conserva el NIT como texto para no perder ceros iniciales.
+
+## Cómo se hace una lectura
+
+1. [Index de Empresas](../modules/organization/handlers/companies/index.go) ordena por `razon_social`. [Index de Marcas](../modules/organization/handlers/brands/index.go) ordena por `nombre`.
+2. Ambos construyen una lista explícita de props. Al inicializarla vacía, React recibe `[]` cuando todavía no hay registros. Incluye solo los campos que necesita la vista.
+3. Si hay logo, genera `logo_url`. Si existe fecha de actualización, se añade una versión a la URL para renovar la imagen.
+4. `inertia.Render` envía `companies` o `brands` a su `Index.tsx`. El [panel de Organización](../modules/organization/handlers/organization/index.go) consulta por separado `totalCompanies` y `totalBrands`. Estos totales incluyen registros inactivos.
+
+## Cómo se hace una escritura
+
+Sigue [Store](../modules/organization/handlers/companies/store.go), [Update](../modules/organization/handlers/companies/update.go), [Save](../modules/organization/requests/companies/save.go) y [los servicios](../modules/organization/services/companies/) en ese orden.
+
+1. En edición recupera el modelo mediante `model.FromRoute[models.Company](r)`. El parámetro `{company}` corresponde al modelo. Propaga el error con `web.Fail(err)`.
+2. Declara `var form requests.Save` y ejecuta `form.Validate`. El request usa `r.ValidateInto` sobre una estructura de entrada propia y reglas por campo. El ID procede de la URL.
+3. Invoca `Create` o `Update` con el contexto y los datos validados. El servicio selecciona explícitamente los campos que persiste. Para archivos, sigue [SavePrivate](acceso-y-archivos.md).
+4. `saveResponse` traduce la violación de unicidad al campo correspondiente mediante `web.Invalid`. Otros errores pasan a `web.Fail`. En éxito, `web.RedirectRoute` vuelve al listado.
+5. React conserva el modal cuando hay errores de validación y lo cierra en `onSuccess`. Evita cerrar el modal antes de recibir la respuesta.
+
+### Dos casos distintos de unicidad
+
+- **Empresas.** `Save.Validate(r, nil)` al crear y `Save.Validate(r, &company)` al editar. La regla `model.Unique` excluye el registro actual. PostgreSQL mantiene la restricción final del NIT.
+- **Marcas.** [Save.Validate(r)](../modules/organization/requests/brands/save.go) valida nombre e imagen. [normalizedName](../modules/organization/services/brands/create.go) compacta los espacios en creación y edición. El índice único sobre `lower(nombre)` impide duplicados por diferencias de mayúsculas. El handler devuelve el error en `name`.
+
+Si añades otra restricción única, revisa `saveResponse`. Hoy cada recurso asigna toda violación de unicidad a un único campo. Prueba cada restricción nueva con su mensaje correcto.
+
+## Migraciones y modelos
+
+Los cambios de esquema son progresivos. Añade una migración posterior cuando la original ya esté aplicada. Usa [el registro del módulo](../modules/organization/database/migrations/migrations.go) y conserva el identificador de cada migración histórica aunque cambie el nombre del archivo Go.
+
+| Cambio | Qué revisar |
+| --- | --- |
+| Agregar un campo persistente | Migración, modelo, request si es editable, servicios, props, tipos, formulario y pruebas |
+| Aumentar una longitud | Migración, `rule.Max`, `maxLength`, mensajes y pruebas del límite |
+| Agregar un índice | Migración y pruebas. Si es único, tratamiento del conflicto en el handler |
+| Cambiar solo una etiqueta | Página o componente correspondiente |
+| Agregar una instrucción como `remove_logo` | Request, servicio y formulario. No necesita columna si no es un dato persistente |
+
+Consulta [la migración de Empresas](../modules/organization/database/migrations/2026_12_21_160713_create_companies_table.go) para tipos y valores predeterminados y [la de Marcas](../modules/organization/database/migrations/2026_12_21_172242_create_brands_table.go) para el índice por expresión. Verifica el destino de la conexión y las migraciones pendientes antes de aplicarlas.

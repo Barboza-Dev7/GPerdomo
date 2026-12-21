@@ -1,5 +1,5 @@
 import AccountMenu from './AccountMenu';
-import Icon from './Icon';
+import Icon from '../UI/Icon';
 import ModuleSearch from './ModuleSearch';
 import type { TabControls } from './useTabs';
 

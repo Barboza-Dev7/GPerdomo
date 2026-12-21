@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import Icon from '../components/Panel/Icon';
+import Icon from '../components/UI/Icon';
 import { tabs } from '../components/Panel/tabs';
 import AppLayout from '../layouts/AppLayout';
 

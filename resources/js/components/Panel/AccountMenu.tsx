@@ -1,6 +1,6 @@
 import { Form } from '@inertiajs/react';
 import { useEffect, useRef } from 'react';
-import Icon from './Icon';
+import Icon from '../UI/Icon';
 import type { TabControls } from './useTabs';
 
 interface Props {

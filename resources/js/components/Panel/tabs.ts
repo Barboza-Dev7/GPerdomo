@@ -1,10 +1,16 @@
 export const tabs = {
     Dashboard: { label: 'Panel general', url: '/dashboard', icon: 'home' },
-    'organizacion/Index': { label: 'Organización', url: '/organizacion', icon: 'organization' },
-    'organizacion/empresas/Index': {
+    'organization/Index': { label: 'Organización', url: '/organizacion', icon: 'organization' },
+    'organization/companies/Index': {
         label: 'Empresas',
         url: '/organizacion/empresas',
         icon: 'building',
+        internal: true,
+    },
+    'organization/brands/Index': {
+        label: 'Marcas',
+        url: '/organizacion/marcas',
+        icon: 'tag',
         internal: true,
     },
     Profile: { label: 'Mi perfil', url: '/profile', icon: 'user', internal: true },
@@ -13,9 +19,16 @@ export const tabs = {
 export type Tab = keyof typeof tabs;
 export const modules = (Object.keys(tabs) as Tab[]).filter((id) => !('internal' in tabs[id]));
 
+const previousKeys: Record<string, Tab> = {
+    'organizacion/Index': 'organization/Index',
+    'organizacion/empresas/Index': 'organization/companies/Index',
+    'organizacion/marcas/Index': 'organization/brands/Index',
+};
 export function restoreTabs(saved: unknown, active: Tab): Tab[] {
     const previous = Array.isArray(saved)
-        ? saved.filter((id): id is Tab => typeof id === 'string' && Object.hasOwn(tabs, id))
+        ? saved
+              .map((id: unknown) => (typeof id === 'string' && Object.hasOwn(previousKeys, id) ? previousKeys[id] : id))
+              .filter((id): id is Tab => typeof id === 'string' && Object.hasOwn(tabs, id))
         : [];
     return [...new Set<Tab>(['Dashboard', ...previous, active])];
 }

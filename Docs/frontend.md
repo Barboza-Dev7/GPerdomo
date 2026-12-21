@@ -1,0 +1,81 @@
+# Frontend · React, Inertia y Tailwind
+
+[Índice](README.md) · [Añadir una pantalla](modulos.md) · [Ejemplo de recurso](recetas.md)
+
+## Cómo se abre una vista
+
+1. [app.html](../resources/views/app.html) contiene la raíz HTML y las entradas de Vite. [app.tsx](../resources/js/app.tsx) carga el CSS e inicia Inertia.
+2. El handler entrega un nombre como `organization/brands/Index` y sus props. La página está en [pages/organization/brands/Index.tsx](../resources/js/pages/organization/brands/Index.tsx). El nombre distingue mayúsculas.
+3. `Index.layout = [AppLayout]` reutiliza [el layout](../resources/js/layouts/AppLayout.tsx). Este toma `component`, `userName` y `panelKey` de Inertia.
+4. [tabs.ts](../resources/js/components/Panel/tabs.ts) asocia `component` con etiqueta, URL e icono. El título usa esta entrada. Cada página del panel necesita su clave exacta.
+5. [Workspace](../resources/js/components/Panel/Workspace.tsx) conserva el último componente de las pestañas abiertas y oculta los inactivos. Al cerrar una pestaña se desmonta su contenido.
+
+Usa `Link` de Inertia para navegar dentro de la aplicación. Una URL para una imagen privada se usa como `src` de `img`. El formulario usa `useForm` y la URL del recurso registrada en `tabs`.
+
+## Qué componente tocar
+
+Las rutas de esta sección parten de [resources/js/components](../resources/js/components/).
+
+### Panel
+
+| Archivo | Responsabilidad |
+| --- | --- |
+| [Sidebar](../resources/js/components/Panel/Sidebar.tsx) | Menú lateral y opciones visibles. La expansión se superpone al área de trabajo. |
+| [Header](../resources/js/components/Panel/Header.tsx) | Barra superior y controles de navegación. |
+| [AccountMenu](../resources/js/components/Panel/AccountMenu.tsx) | Perfil y cierre de sesión. |
+| [ModuleSearch](../resources/js/components/Panel/ModuleSearch.tsx) | Buscar módulos. Para buscar filas usa `TableToolbar`. |
+| [TabBar](../resources/js/components/Panel/TabBar.tsx) | Barra, selección y cierre de pestañas. |
+| [useTabs](../resources/js/components/Panel/useTabs.ts) | Visitas, pestaña pendiente, errores, foco y persistencia. |
+| [tabs](../resources/js/components/Panel/tabs.ts) | Registro, pestañas internas, restauración y detección de borradores. |
+
+`internal: true` permite abrir una pantalla sin agregarla al menú de módulos. Para entrar desde Organización añade un enlace en [su Index](../resources/js/pages/organization/Index.tsx). La lista de claves abiertas vive en `sessionStorage` bajo `gp:panel-tabs:<panelKey>`. La restauración incluye Dashboard y la vista activa, descarta claves desconocidas y traduce claves antiguas mediante `previousKeys`. Si renombras una página, revisa también ese mapa.
+
+Se guardan las claves de pestañas. Los valores locales de un formulario o filtro pueden conservarse mientras su componente siga montado, pero no se reconstruyen a partir de esas claves al recargar. `hasDraft` inspecciona formularios con `data-panel-draft`. Los modales actuales se pueden cerrar sin confirmación.
+
+### UI y estilos
+
+- [PageHeader](../resources/js/components/UI/PageHeader.tsx) recibe `title` y `subtitle`. Conserva la tarjeta de título común.
+- [SummaryCards](../resources/js/components/UI/SummaryCards.tsx) recibe `stats`, una lista de `icon`, `label` y `value`. Usa etiquetas únicas. Calcula los datos en la página o el handler.
+- [Icon](../resources/js/components/UI/Icon.tsx) define `paths` y limita `name` a sus claves. Reutiliza el icono antes de añadir otro SVG.
+- [Button](../resources/js/components/UI/Button.tsx) usa `secondary` por defecto y admite `primary`. El tipo predeterminado es `button`. Para enviar un formulario indica `type="submit"`.
+- [SideModal](../resources/js/components/UI/SideModal.tsx) contiene el panel derecho, fondo, transición, título en mayúsculas con sombra, botón de cierre y pie opcional. Pasa el título en escritura normal, por ejemplo `Editar marca`.
+
+Los colores se definen en [app.css](../resources/css/app.css). Reutiliza `bg-primary`, `bg-surface`, `text-navy`, `text-muted`, `border-border` y `text-danger`. Elige el color por función. Si se necesita uno nuevo, decláralo en la paleta. Los tamaños del panel están en [panel.css](../resources/css/panel.css), en `.gp-panel`. Revisa `--rail`, `--rail-open`, `--bar`, `--tab-bar`, `--tab-height` y `--workspace-padding`. El encabezado y el modal comparten `.gp-header`. Comprueba ambos tras tocar las ondas.
+
+### Forms
+
+Los ejemplos completos son [CompanyDialog](../resources/js/pages/organization/companies/CompanyDialog.tsx) y [BrandDialog](../resources/js/pages/organization/brands/BrandDialog.tsx).
+
+| Archivo | Cómo se usa |
+| --- | --- |
+| [TextField](../resources/js/components/Forms/TextField.tsx) | Exportación predeterminada para texto. `TextArea`, `FieldLabel` y `FieldError` son exportaciones con nombre del mismo archivo. Pasa `label`, `name`, `value`, `onChange` y `error`. |
+| [Switch](../resources/js/components/Forms/Switch.tsx) | Usa `checked` booleano. `onChange` recibe el valor booleano. |
+| [LogoUpload](../resources/js/components/Forms/LogoUpload.tsx) | Recibe `current`, `file`, `remove` y `error`. `onChange(file, remove)` actualiza los dos campos juntos. |
+| [FormActions](../resources/js/components/Forms/FormActions.tsx) | Recibe `formId`, `onCancel`, `processing` y `submitLabel`. El ID enlaza el botón del pie con el formulario interior. |
+
+**Patrón del diálogo.** La página mantiene el registro seleccionado y una clave de apertura. Cambiar la clave crea un formulario nuevo incluso al elegir dos veces la misma fila. El diálogo inicializa `useForm` con los datos actuales o valores vacíos. Usa `?? true` para preservar un estado inactivo. Abre el elemento nativo mediante `ref.current?.showModal()` al montar.
+
+```tsx
+<TextField
+    label="Nombre"
+    name="name"
+    value={data.name}
+    required
+    maxLength={100}
+    onChange={(event) => setData('name', event.target.value)}
+    error={errors.name}
+/>
+```
+
+El formulario previene el envío HTML, comprueba `processing` y usa `post` o `put`. Mantén `preserveScroll: true`. Cierra en `onSuccess` y muestra el aviso con `recentlySuccessful`. Los errores corresponden a las claves de entrada. Un archivo nuevo se pasa como `File`, la URL anterior se utiliza solo para previsualizar.
+
+### Tables
+
+[Empresas](../resources/js/pages/organization/companies/Index.tsx) muestra una tabla con acciones rápidas. [Marcas](../resources/js/pages/organization/brands/Index.tsx) muestra una tabla de ancho completo con filtros.
+
+1. [TableContainer](../resources/js/components/Tables/TableContainer.tsx) recibe `label`, `toolbar`, `header`, `footer` y opcionalmente `fixed`. Ya crea `table`, `thead`, la fila del encabezado y `tbody`. Pasa celdas `th` como encabezado y filas `tr` como contenido. Cada fila usa el ID estable como clave.
+2. [TableToolbar](../resources/js/components/Tables/TableToolbar.tsx) recibe `resource`, `onCreate` y opcionalmente `filters`. Sin filtros muestra la búsqueda y el estado deshabilitados. Marcas proporciona `input`, `status`, `onStatus` y `onSearch`. La página filtra el arreglo y decide cuándo reiniciar la búsqueda.
+3. [TableLogo](../resources/js/components/Tables/TableLogo.tsx) recibe `src` e `icon` de respaldo. El diseño de los logos es cuadrado, sin borde, con esquinas al 14 % y `object-contain`. Conserva el mismo criterio en la previsualización.
+4. [StatusBadge](../resources/js/components/Tables/StatusBadge.tsx) recibe `active`. [EditButton](../resources/js/components/Tables/EditButton.tsx) recibe `name` y `onClick`. La página decide qué fila abrir.
+5. [EmptyState](../resources/js/components/Tables/EmptyState.tsx) recibe `columns`, `icon` y `message`. Ajusta el número de columnas si cambia la tabla. Distingue entre catálogo vacío y búsqueda sin coincidencias.
+6. [TableFooter](../resources/js/components/Tables/TableFooter.tsx) recibe `visible`, `total`, `singular` y `plural`. Actualmente muestra un intervalo que empieza en 1. Si implementas paginación real, añade el desplazamiento y los metadatos del servidor.

@@ -1,5 +1,5 @@
 import Logo from '../Logo';
-import Icon from './Icon';
+import Icon from '../UI/Icon';
 import { modules, tabs } from './tabs';
 import type { TabControls } from './useTabs';
 

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import Icon from './Icon';
+import Icon from '../UI/Icon';
 import { modules, tabs, type Tab } from './tabs';
 import type { TabControls } from './useTabs';
 

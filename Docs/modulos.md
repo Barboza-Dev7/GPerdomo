@@ -1,6 +1,10 @@
 # Cómo conectar un módulo en GPerdomo
 
-Organización es el ejemplo mínimo. Su página está en [`/organizacion`](http://localhost:8000/organizacion) y requiere iniciar sesión. Usa el mismo `go.mod`, la misma sesión y el mismo panel que el resto de la aplicación.
+[Índice](README.md) · [Convenciones](arquitectura.md) · [Agregar un recurso a un módulo existente](recetas.md)
+
+Usa esta guía cuando el dominio necesite su propio registro en Laravel Go. Para añadir Sedes a Organización, usa la receta de recursos. Inventario es un ejemplo de nombres, aún no está implementado.
+
+Organización sirve como ejemplo. Su página está en [`/organizacion`](http://localhost:8000/organizacion) y requiere iniciar sesión. Usa el mismo `go.mod`, la misma sesión y el mismo panel que el resto de la aplicación.
 
 ## 1. Decide los nombres
 
@@ -8,23 +12,23 @@ Para crear otro módulo, sustituye los nombres de la segunda columna por los del
 
 | Elemento | Organización | Ejemplo para Inventario |
 | --- | --- | --- |
-| Carpeta y paquete Go | `organizacion` | `inventario` |
+| Carpeta y paquete Go | `organization` | `inventory` |
 | URL | `/organizacion` | `/inventario` |
-| Nombre de ruta | `organizacion.index` | `inventario.index` |
-| Componente de Inertia y clave de pestaña | `organizacion/Index` | `inventario/Index` |
-| Archivo bajo `resources/js/pages/` | `organizacion/Index.tsx` | `inventario/Index.tsx` |
+| Nombre de ruta | `organization.index` | `inventory.index` |
+| Componente de Inertia y clave de pestaña | `organization/Index` | `inventory/Index` |
+| Archivo bajo `resources/js/pages/` | `organization/Index.tsx` | `inventory/Index.tsx` |
 | Etiqueta visible | Organización | Inventario |
 
 ## 2. Conecta el backend
 
-1. Crea el [handler del recurso](../modules/organizacion/handlers/organizacion/organizacion.go) bajo `modules/<modulo>/handlers/<recurso>/`. La función `Index` devuelve `inertia.Render("organizacion/Index")` para la página inicial de Organización.
-2. Define la URL y el nombre de la ruta en [routes/web.go del módulo](../modules/organizacion/routes/web.go). Agrupa las rutas privadas con `auth.Authenticate{}`. La sesión identifica al usuario. Cuando una acción requiera permisos, compruébalos también en el servidor.
-3. Crea el [registro del módulo](../modules/organizacion/organizacion.go). El tipo `Module` implementa `Register(app *laravel.Registrar) error` y llama a `app.Web(routes.Web)`. Importa el paquete de rutas del propio módulo.
-4. En [bootstrap/app.go](../bootstrap/app.go), importa `"app/modules/organizacion"` y añade `organizacion.New()` a la lista existente de `Packages`. Hazlo una sola vez. Para el siguiente módulo agrega otro elemento a la misma lista.
+1. Crea el [handler del recurso](../modules/organization/handlers/organization/index.go) bajo `modules/<module>/handlers/<resource>/index.go`. La función `Index` devuelve `inertia.Render("organization/Index", props)` con las propiedades de la página inicial de Organización.
+2. Define la URL y el nombre de la ruta en [routes/web.go del módulo](../modules/organization/routes/web.go). Agrupa las rutas privadas con `auth.Authenticate{}`. La sesión identifica al usuario. Cuando una acción requiera permisos, compruébalos también en el servidor.
+3. Crea el [registro del módulo](../modules/organization/organization.go). El tipo `Module` implementa `Register(app *laravel.Registrar) error` y llama a `app.Web(routes.Web)`. Importa el paquete de rutas del propio módulo.
+4. En [bootstrap/app.go](../bootstrap/app.go), importa `"app/modules/organization"` y añade `organization.New()` a la lista existente de `Packages`. Hazlo una sola vez. Para el siguiente módulo agrega otro elemento a la misma lista.
 
 ```go
 Packages: []laravel.Package{
-    organizacion.New(),
+    organization.New(),
 },
 ```
 
@@ -34,24 +38,24 @@ Una vista sencilla puede funcionar sin modelos, servicios ni tablas. Cuando el m
 
 ## 3. Conecta la vista y las pestañas
 
-1. Crea [Index.tsx](../resources/js/pages/organizacion/Index.tsx) dentro de la carpeta del módulo en `resources/js/pages/`. Exporta la página por defecto y asigna `Index.layout = [AppLayout]` para conservar el menú, la cuenta y las pestañas. Usa los colores de [app.css](../resources/css/app.css).
-2. Reutiliza un icono de [Icon.tsx](../resources/js/components/Panel/Icon.tsx) o añade su trazado a `paths`.
-3. Añade una entrada en [tabs.ts](../resources/js/components/Panel/tabs.ts). La clave debe coincidir exactamente con el nombre que recibe `inertia.Render`, sin extensión. El valor de `url` debe coincidir con la ruta GET.
+1. Crea [Index.tsx](../resources/js/pages/organization/Index.tsx) dentro de la carpeta del módulo en `resources/js/pages/`. Exporta la página por defecto y asigna `Index.layout = [AppLayout]` para conservar el menú, la cuenta y las pestañas. Usa los colores de [app.css](../resources/css/app.css).
+2. Reutiliza un icono de [Icon.tsx](../resources/js/components/UI/Icon.tsx) o añade su trazado a `paths`.
+3. Añade una entrada dentro de `tabs` en [tabs.ts](../resources/js/components/Panel/tabs.ts). La clave debe coincidir exactamente con el nombre que recibe `inertia.Render`, sin extensión. El valor de `url` debe coincidir con la ruta GET.
 
 ```ts
-'organizacion/Index': { label: 'Organización', url: '/organizacion', icon: 'organization' },
+'organization/Index': { label: 'Organización', url: '/organizacion', icon: 'organization' },
 ```
 
-La lista `modules` alimenta el menú lateral, el botón `+` y el buscador. Si una vista solo debe abrirse desde otra pantalla, conserva su entrada en `tabs` y exclúyela de `modules`, como se hace con `Profile`.
+La lista `modules` alimenta el menú lateral, el botón `+` y el buscador. Si una vista solo debe abrirse desde otra pantalla, agrega `internal: true` a su entrada en `tabs`. La lista `modules` la excluye automáticamente. Consulta [las pestañas y el layout](frontend.md).
 
 ## 4. Verifica la integración
 
-Agrupa las pruebas en `tests/feature/<modulo>/<recurso>/`. Deja las pruebas del panel principal en la carpeta del módulo, como en [Organización](../tests/feature/organizacion/index_test.go). Para cada recurso, separa el listado, la creación, la edición y el modelo en archivos propios, como en [Empresas](../tests/feature/organizacion/empresas/). Comprueba que el invitado vuelve al login y que el usuario autenticado recibe el componente correcto.
+Agrupa las pruebas en `tests/feature/<module>/<resource>/`. Deja las pruebas del panel principal en la carpeta del módulo, como en [Organización](../tests/feature/organization/index_test.go). Para cada recurso, separa el listado, la creación, la edición y el modelo en archivos propios, como en [Empresas](../tests/feature/organization/companies/). Comprueba que el invitado vuelve al login y que el usuario autenticado recibe el componente correcto.
 
-Desde la raíz del proyecto, sustituye `organizacion` por tu módulo. El sufijo `/...` incluye las pruebas de sus subcarpetas.
+Desde la raíz del proyecto, sustituye `organization` por tu módulo. El sufijo `/...` incluye las pruebas de sus subcarpetas.
 
 ```sh
-go test ./tests/feature/organizacion/...
+go test ./tests/feature/organization/...
 go test ./...
 go vet ./...
 npm run types:check
