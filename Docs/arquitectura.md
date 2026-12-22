@@ -54,7 +54,9 @@ Consulta [Convenciones](convenciones.md) para nombres, compatibilidad con la bas
 | Área | Implementado | Pendiente o de ejemplo |
 | --- | --- | --- |
 | Organización | Totales de Empresas, Marcas y Sedes en PostgreSQL | Empleados tiene una cantidad fija. Hay tarjetas de recursos aún sin ruta. |
-| Empresas | Listado, creación, edición, estado, logo y número de sedes | Búsqueda y filtro están deshabilitados. Los indicadores de marcas, empleados y puestos son provisionales. |
+| Empresas | Listado, creación, edición, estado, logo y número de sedes | El listado se muestra sin búsqueda ni filtro de estado. Los indicadores de marcas, empleados y puestos son provisionales. |
+| Áreas | Catálogo global, búsqueda local, creación, edición y estado | Asociaciones con sedes pendientes. |
+| Departamentos | Creación, edición y estado dentro del área seleccionada | El nombre es único por área. La edición conserva el área original. |
 | Marcas | Listado, creación, edición, estado, logo y filtros locales | El filtrado trabaja sobre el listado completo. |
 | Sedes | [Listado, creación y edición](../resources/js/pages/organization/branches/Index.tsx), ubicación y foto privada | Ver, buscar y filtrar por estado siguen pendientes. |
 | Los tres recursos | Lectura y escritura autenticadas | Sin eliminación definitiva, paginación de servidor ni permisos diferenciados por rol. |

@@ -1,4 +1,5 @@
 const paths = {
+    chart: 'M5 20v-6m7 6V9m7 11V4',
     addBuilding: 'M2 21h13M5 21V3h9v18M9 21v-7M16 14h7m-3.5-3.5v7',
     download: 'M12 2v13m-6-6 6 6 6-6M3 15v6h18v-6',
     eye: 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z',

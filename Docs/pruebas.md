@@ -109,6 +109,6 @@ En un entorno de prueba y con datos descartables, recorre el flujo afectado. Las
 | El modal aparece a la izquierda o sin estilos | Comprueba que Vite entrega el CSS de [app.css](../resources/css/app.css) y que las clases se generan. | Revisa `public/hot` si existe y el proceso de Vite. En desarrollo reinicia Vite si conserva estilos antiguos. Para el despliegue recompila los assets. |
 | El registro existe pero el formulario está vacío | Compara el JSON de la fila, `types.ts` y los valores iniciales de `useForm`. | Comprueba los nombres JSON y sus columnas físicas. Revisa la clave de montaje del diálogo. |
 | Una imagen no carga | Comprueba `logo_url` o `photo_url`, la respuesta GET autenticada y si el registro tiene ruta relativa. | Revisa la existencia del archivo en el disco local y la versión de la URL si es un logo. No muevas archivos privados al directorio público para resolverlo. |
-| El buscador está deshabilitado | Revisa si se pasa `filters` a `TableToolbar`. | Compara Marcas y Empresas. El comportamiento actual está en [arquitectura](arquitectura.md). |
+| El buscador está deshabilitado | Revisa si se pasa `filters` a `TableToolbar`. | Consulta Marcas como ejemplo. Empresas y Sedes no incluyen buscador. |
 
 Para cada cambio verifica también los enlaces de [Docs/README.md](README.md), las rutas documentadas y los ejemplos de código afectados. Evita guardar en la documentación claves, cookies, contraseñas o valores privados del entorno.

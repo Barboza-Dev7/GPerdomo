@@ -19,6 +19,12 @@ export const tabs = {
         icon: 'pin',
         internal: true,
     },
+    'organization/areas/Index': {
+        label: 'Áreas y departamentos',
+        url: '/organizacion/areas-y-departamentos',
+        icon: 'layers',
+        internal: true,
+    },
     Profile: { label: 'Mi perfil', url: '/profile', icon: 'user', internal: true },
 } as const;
 

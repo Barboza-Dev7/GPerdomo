@@ -1,10 +1,11 @@
 import { useState } from 'react';
+import Button from '../../../components/UI/Button';
+import Icon from '../../../components/UI/Icon';
 import PageHeader from '../../../components/UI/PageHeader';
 import SummaryCards from '../../../components/UI/SummaryCards';
 import AppLayout from '../../../layouts/AppLayout';
 import EditButton from '../../../components/Tables/EditButton';
 import StatusBadge from '../../../components/Tables/StatusBadge';
-import TableToolbar from '../../../components/Tables/TableToolbar';
 import TableFooter from '../../../components/Tables/TableFooter';
 import TableContainer from '../../../components/Tables/TableContainer';
 import TableLogo from '../../../components/Tables/TableLogo';
@@ -23,19 +24,10 @@ function Summary({ companies }: { companies: Company[] }) {
     return <SummaryCards stats={stats} />;
 }
 
-function CompanyList({
-    companies,
-    onCreate,
-    onEdit,
-}: {
-    companies: Company[];
-    onCreate: () => void;
-    onEdit: (company: Company) => void;
-}) {
+function CompanyList({ companies, onEdit }: { companies: Company[]; onEdit: (company: Company) => void }) {
     return (
         <TableContainer
             label="Listado de empresas"
-            toolbar={<TableToolbar resource="empresa" onCreate={onCreate} />}
             header={
                 <>
                     <th scope="col" className="w-[23%] rounded-l-lg">
@@ -96,9 +88,22 @@ export default function Index({ companies }: { companies: Company[] }) {
 
     return (
         <div className="text-[clamp(0.875rem,1.04vw,1.25rem)] text-navy">
-            <PageHeader title="Empresas" subtitle="Administra las personas jurídicas del Grupo Perdomo." />
+            <PageHeader
+                title="Empresas"
+                subtitle="Administra las personas jurídicas del Grupo Perdomo."
+                action={
+                    <Button
+                        variant="primary"
+                        className="flex items-center gap-2 text-[0.9em] font-bold"
+                        onClick={() => openDialog()}
+                    >
+                        <Icon name="plus" className="size-[1.25em]" />
+                        Nueva empresa
+                    </Button>
+                }
+            />
             <Summary companies={companies} />
-            <CompanyList companies={companies} onCreate={() => openDialog()} onEdit={openDialog} />
+            <CompanyList companies={companies} onEdit={openDialog} />
             {dialog.key > 0 && <CompanyDialog key={dialog.key} company={dialog.company} />}
         </div>
     );

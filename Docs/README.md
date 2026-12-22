@@ -17,6 +17,8 @@ Busca la tarea con **Ctrl + F**. Los enlaces apuntan a los archivos del reposito
 
 ## Localizador de archivos
 
+La tarjeta **Áreas y departamentos** permite buscar, crear, editar y desactivar áreas. Consulta el [handler](../modules/organization/handlers/areas/index.go), la [vista](../resources/js/pages/organization/areas/Index.tsx) y el [modal](../resources/js/pages/organization/areas/AreaDialog.tsx). Cada área contiene sus departamentos. Consulta el [modal de departamentos](../resources/js/pages/organization/areas/DepartmentDialog.tsx), los [handlers](../modules/organization/handlers/departments/) y las [pruebas](../tests/feature/organization/departments/).
+
 ### Aplicación y navegación
 
 | Tarea o palabra clave | Archivo de entrada |

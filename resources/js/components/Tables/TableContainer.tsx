@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 interface Props {
     label: string;
-    toolbar: ReactNode;
+    toolbar?: ReactNode;
     header: ReactNode;
     children: ReactNode;
     footer: ReactNode;

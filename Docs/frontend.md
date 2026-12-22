@@ -107,7 +107,7 @@ El buscador ignora tildes y mayúsculas. El texto escrito filtra la lista. Selec
 
 ### Tables
 
-[Empresas](../resources/js/pages/organization/companies/Index.tsx), [Marcas](../resources/js/pages/organization/brands/Index.tsx) y [Sedes](../resources/js/pages/organization/branches/Index.tsx) muestran tablas de ancho completo. En Empresas, el botón «Nueva empresa» está en la barra de la tabla.
+[Empresas](../resources/js/pages/organization/companies/Index.tsx), [Marcas](../resources/js/pages/organization/brands/Index.tsx) y [Sedes](../resources/js/pages/organization/branches/Index.tsx) muestran tablas de ancho completo. En Empresas y Sedes, los botones «Nueva empresa» y «Nueva sede» están en la tarjeta del título. Ambas tablas se muestran sin barra de herramientas.
 
 1. [TableContainer](../resources/js/components/Tables/TableContainer.tsx) recibe `label`, `toolbar`, `header`, `footer` y opcionalmente `fixed`. Ya crea `table`, `thead`, la fila del encabezado y `tbody`. Pasa celdas `th` como encabezado y filas `tr` como contenido. Cada fila usa el ID estable como clave.
 2. [TableToolbar](../resources/js/components/Tables/TableToolbar.tsx) recibe `resource`, `onCreate` y opcionalmente `filters`. Sin filtros muestra la búsqueda y el estado deshabilitados. Marcas proporciona `input`, `status`, `onStatus` y `onSearch`. La página filtra el arreglo y decide cuándo reiniciar la búsqueda.
@@ -115,3 +115,9 @@ El buscador ignora tildes y mayúsculas. El texto escrito filtra la lista. Selec
 4. [StatusBadge](../resources/js/components/Tables/StatusBadge.tsx) recibe `active`. [EditButton](../resources/js/components/Tables/EditButton.tsx) recibe `name` y `onClick`. La página decide qué fila abrir.
 5. [EmptyState](../resources/js/components/Tables/EmptyState.tsx) recibe `columns`, `icon` y `message`. Ajusta el número de columnas si cambia la tabla. Distingue entre catálogo vacío y búsqueda sin coincidencias.
 6. [TableFooter](../resources/js/components/Tables/TableFooter.tsx) recibe `visible`, `total`, `singular` y `plural`. Actualmente muestra un intervalo que empieza en 1. Si implementas paginación real, añade el desplazamiento y los metadatos del servidor.
+
+## Áreas y departamentos
+
+[Áreas](../resources/js/pages/organization/areas/Index.tsx) filtra por nombre sin distinguir tildes ni mayúsculas. El botón Buscar selecciona la primera coincidencia. [AreaDialog](../resources/js/pages/organization/areas/AreaDialog.tsx) usa el mismo panel para crear y editar. Al guardar se limpia la búsqueda y se selecciona el registro guardado. Los indicadores incluyen todas las áreas.
+
+[DepartmentDialog](../resources/js/pages/organization/areas/DepartmentDialog.tsx) muestra el área en modo de solo lectura y permite crear o editar un departamento. Al guardar se mantienen la búsqueda y la selección. El indicador global y los contadores por área incluyen los departamentos inactivos. Desactivar el área conserva el estado individual de sus departamentos.

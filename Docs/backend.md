@@ -9,6 +9,11 @@ Todas las rutas se definen en [routes/web.go del módulo](../modules/organizatio
 | Método y URL | Nombre de ruta | Handler |
 | --- | --- | --- |
 | GET `/organizacion` | `organization.index` | `organization.Index` |
+| GET `/organizacion/areas-y-departamentos` | `organization.areas.index` | `areas.Index` |
+| POST `/organizacion/areas` | `organization.areas.store` | `areas.Store` |
+| PUT `/organizacion/areas/{area}` | `organization.areas.update` | `areas.Update` |
+| POST `/organizacion/areas/{area}/departamentos` | `organization.departments.store` | `departments.Store` |
+| PUT `/organizacion/areas/{area}/departamentos/{department}` | `organization.departments.update` | `departments.Update` |
 | GET `/organizacion/empresas` | `organization.companies.index` | `companies.Index` |
 | POST `/organizacion/empresas` | `organization.companies.store` | `companies.Store` |
 | PUT `/organizacion/empresas/{company}` | `organization.companies.update` | `companies.Update` |
@@ -25,6 +30,8 @@ Todas las rutas se definen en [routes/web.go del módulo](../modules/organizatio
 Las pantallas de alta y edición usan un modal sobre el listado. La fila contiene los datos editables. No se necesita una ruta GET adicional para abrir estos dos formularios.
 
 ## Contrato con React
+
+[Áreas](../modules/organization/handlers/areas/index.go) entrega `areas` ordenadas por nombre, con `id`, `name`, `description` (texto o null) y `active`, además de `departments`. El [formulario](../modules/organization/requests/areas/save.go) exige nombre de hasta 100 caracteres y estado booleano. Normaliza espacios y mayúsculas. La descripción opcional empieza con mayúscula y termina en un punto. La [migración](../modules/organization/database/migrations/2026_12_22_090000_create_areas_table.go) usa `activo` y un índice único en `lower(nombre)`. Si hay duplicados, el formulario recibe un error en `name`.
 
 | Concepto | Prop o campo JSON | Go | PostgreSQL |
 | --- | --- | --- | --- |
@@ -50,6 +57,8 @@ Las pantallas de alta y edición usan un modal sobre el listado. La fila contien
 Los tres modelos tienen `created_at` y `updated_at`. `*string` permite representar NULL. `Active` usa un puntero y el tag `db:"activa,default"` para distinguir la omisión de un `false` explícito. Los servicios de actualización conservan el estado si el puntero es nulo.
 
 Los [modelos](../modules/organization/models/) definen `TableName()` y tags de columna. Los nombres de `db.Values`, `OrderBy` y las aserciones de base de datos corresponden a las **columnas físicas**. Los campos de `useForm` y los mensajes por campo corresponden al **JSON**. Conserva el NIT como texto para no perder ceros iniciales.
+
+Cada área incluye sus departamentos ordenados por nombre mediante `WithWhere`. Cada departamento tiene `id`, `area_id`, `name`, `description` y `active`. Si no hay departamentos se entrega `[]`. El [formulario](../modules/organization/requests/departments/save.go) aplica las mismas reglas de formato que Áreas. El área se obtiene de la URL. La [edición](../modules/organization/handlers/departments/update.go) busca el departamento dentro del área y devuelve 404 si no pertenece a ella. La [migración](../modules/organization/database/migrations/2026_12_22_103000_create_departamentos_table.go) restringe el borrado del área y garantiza la unicidad de `(area_id, lower(nombre))`.
 
 ## Cómo se hace una lectura
 

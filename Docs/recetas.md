@@ -38,7 +38,7 @@ El [límite de errores](frontend.md#errores-de-renderizado-por-pestaña) protege
 4. **Entrada.** Implementa `requests/branches/save.go`. Valida en Go incluso si el formulario ya tiene restricciones HTML. Si hay logos, reutiliza [requests.Logo](../modules/organization/requests/logo.go).
 5. **Servicios.** Añade `services/branches/create.go` y `update.go`. Asigna los campos aceptados de forma explícita. Cuando corresponda, usa [SavePrivate](acceso-y-archivos.md).
 6. **HTTP.** Añade `handlers/branches/store.go` y `update.go`. Registra POST y PUT al disponer de sus handlers. En edición, carga el modelo de la ruta y valida el acceso antes de escribir. Devuelve los errores en la clave del formulario y redirige al listado al guardar.
-7. **Interfaz.** Usa `TableContainer` y `TableToolbar` en `Index.tsx`. Abre `BranchDialog.tsx` desde crear y editar. Toma [BranchDialog](../resources/js/pages/organization/branches/BranchDialog.tsx) como ejemplo de `SideModal` y `useForm`. Incluye solo los controles necesarios.
+7. **Interfaz.** En `Index.tsx`, coloca «Nueva sede» en la propiedad `action` de `PageHeader` y usa `TableContainer` sin barra de herramientas. Abre `BranchDialog.tsx` desde crear y editar. Toma [BranchDialog](../resources/js/pages/organization/branches/BranchDialog.tsx) como ejemplo de `SideModal` y `useForm`. Incluye solo los controles necesarios.
 8. **Pruebas.** Verifica creación, edición, valores nulos, permisos, errores y conservación de datos ante fallos. Comprueba el listado vacío, el registro nuevo y los indicadores tras volver a la pestaña del módulo.
 
 ## Agregar un campo a un recurso existente

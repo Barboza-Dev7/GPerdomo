@@ -27,7 +27,12 @@ const sectionsFor = (totalCompanies: number, totalBrands: number, totalBranches:
             count: totalBranches,
             href: tabs['organization/branches/Index'].url,
         },
-        { title: 'Áreas y departamentos', description: 'Divisiones empresariales', icon: 'layers' },
+        {
+            title: 'Áreas y departamentos',
+            description: 'Divisiones empresariales',
+            icon: 'layers',
+            href: tabs['organization/areas/Index'].url,
+        },
         { title: 'Cargos', description: 'Catálogo de cargos laborales', icon: 'briefcase' },
         { title: 'Puestos', description: 'Plazas y dependencias jerárquicas', icon: 'hierarchy' },
         { title: 'Empleados', description: 'Personal del grupo', icon: 'team', count: 4 },

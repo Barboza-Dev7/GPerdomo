@@ -1,8 +1,8 @@
 import TableContainer from '../../../components/Tables/TableContainer';
 import TableFooter from '../../../components/Tables/TableFooter';
 import TableLogo from '../../../components/Tables/TableLogo';
-import TableToolbar from '../../../components/Tables/TableToolbar';
 import StatusBadge from '../../../components/Tables/StatusBadge';
+import Button from '../../../components/UI/Button';
 import Icon from '../../../components/UI/Icon';
 import PageHeader from '../../../components/UI/PageHeader';
 import SummaryCards from '../../../components/UI/SummaryCards';
@@ -23,7 +23,20 @@ export default function Index({ branches, companies }: { branches: Branch[]; com
     const names = new Map(companies.map((c) => [c.id, c.name]));
     return (
         <div className="text-[clamp(0.875rem,1.04vw,1.25rem)] text-navy">
-            <PageHeader title="Sedes" subtitle="Administra los establecimientos y ubicaciones de Grupo Perdomo." />
+            <PageHeader
+                title="Sedes"
+                subtitle="Administra los establecimientos y ubicaciones de Grupo Perdomo."
+                action={
+                    <Button
+                        variant="primary"
+                        className="flex items-center gap-2 text-[0.9em] font-bold"
+                        onClick={() => openDialog()}
+                    >
+                        <Icon name="plus" className="size-[1.25em]" />
+                        Nueva sede
+                    </Button>
+                }
+            />
             <SummaryCards
                 stats={[
                     { icon: 'pin', label: 'Sedes registradas', value: branches.length },
@@ -32,7 +45,6 @@ export default function Index({ branches, companies }: { branches: Branch[]; com
             />
             <TableContainer
                 label="Listado de sedes"
-                toolbar={<TableToolbar resource="sede" onCreate={() => openDialog()} />}
                 header={
                     <>
                         <th scope="col" className="w-[21%] rounded-l-lg">

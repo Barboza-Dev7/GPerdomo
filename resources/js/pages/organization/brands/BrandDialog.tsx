@@ -6,16 +6,8 @@ import Switch from '../../../components/Forms/Switch';
 import TextField, { TextArea } from '../../../components/Forms/TextField';
 import { tabs } from '../../../components/Panel/tabs';
 import SideModal from '../../../components/UI/SideModal';
+import { capitalizeFirstLetter, formatDescription } from '../description';
 import type { Brand } from './types';
-
-function capitalizeFirstLetter(value: string) {
-    return value.replace(/\p{L}/u, (letter) => letter.toUpperCase());
-}
-
-function formatDescription(value: string) {
-    const text = value.trim().replace(/[.\s]+$/u, '');
-    return text ? capitalizeFirstLetter(text) + '.' : '';
-}
 
 export default function BrandDialog({ brand, onCreated }: { brand?: Brand; onCreated: () => void }) {
     const ref = useRef<HTMLDialogElement>(null);
