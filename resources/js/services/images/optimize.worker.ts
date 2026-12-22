@@ -1,19 +1,31 @@
+import { outputSize } from './crop';
 import type { ImageJob, ImageResult } from './types';
 
-async function optimize({ file, options }: ImageJob): Promise<ImageResult> {
+async function optimize({ file, options, crop }: ImageJob): Promise<ImageResult> {
     const image = await createImageBitmap(file, { imageOrientation: 'from-image' });
     try {
         if (image.width * image.height > options.maxMegapixels * 1_000_000) {
             return { error: `La foto supera los ${options.maxMegapixels} megapíxeles.` };
         }
-        const scale = Math.min(1, options.maxSize / Math.max(image.width, image.height));
-        const width = Math.max(1, Math.round(image.width * scale));
-        const height = Math.max(1, Math.round(image.height * scale));
+        const source = crop ?? { x: 0, y: 0, width: image.width, height: image.height };
+        const ratio = options.cropRatio;
+        if (
+            source.x < 0 ||
+            source.y < 0 ||
+            source.width <= 0 ||
+            source.height <= 0 ||
+            source.x + source.width > image.width ||
+            source.y + source.height > image.height ||
+            (ratio && source.width * ratio[1] !== source.height * ratio[0])
+        ) {
+            return { error: 'El recorte no es válido. Vuelve a ajustar la foto.' };
+        }
+        const { width, height } = outputSize(source, options);
         const canvas = new OffscreenCanvas(width, height);
         const context = canvas.getContext('2d');
         if (!context) return { error: 'No se pudo preparar la imagen.' };
         context.imageSmoothingQuality = 'high';
-        context.drawImage(image, 0, 0, width, height);
+        context.drawImage(image, source.x, source.y, source.width, source.height, 0, 0, width, height);
 
         for (let step = 0; step <= 3; step++) {
             const quality = Math.max(0, options.quality - step / 10);

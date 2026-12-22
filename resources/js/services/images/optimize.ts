@@ -1,12 +1,21 @@
 import workerUrl from './optimize.worker.ts?worker&url';
-import type { ImageOptions, ImageResult, OptimizedImage } from './types';
+import type { Crop, ImageOptions, ImageResult, OptimizedImage } from './types';
 
-export async function optimizeImage(file: File, options: ImageOptions, signal: AbortSignal): Promise<OptimizedImage> {
-    signal.throwIfAborted();
+export function validateOriginal(file: File, options: ImageOptions) {
     if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type))
         throw new Error('Selecciona una foto JPG, PNG o WebP.');
     if (file.size > options.maxFileSizeMB * 1024 ** 2)
         throw new Error(`La foto original supera los ${options.maxFileSizeMB} MB.`);
+}
+
+export async function optimizeImage(
+    file: File,
+    options: ImageOptions,
+    signal: AbortSignal,
+    crop?: Crop,
+): Promise<OptimizedImage> {
+    signal.throwIfAborted();
+    validateOriginal(file, options);
     if (typeof Worker === 'undefined' || typeof OffscreenCanvas === 'undefined') {
         throw new Error(
             'Este navegador no admite la optimización de fotos. Prueba con una versión reciente de Chrome o Edge.',
@@ -37,7 +46,7 @@ export async function optimizeImage(file: File, options: ImageOptions, signal: A
             };
             worker.onerror = () => reject(new Error('No se pudo iniciar la optimización de la foto.'));
             worker.onmessageerror = () => reject(new Error('No se pudo recibir la foto optimizada.'));
-            worker.postMessage({ file, options });
+            worker.postMessage({ file, options, crop });
         });
     } finally {
         clearTimeout(timer);

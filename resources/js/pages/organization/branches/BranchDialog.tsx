@@ -9,7 +9,14 @@ import { tabs } from '../../../components/Panel/tabs';
 import SideModal from '../../../components/UI/SideModal';
 import type { Branch, CompanyOption } from './types';
 
-const photoOptions = { maxSize: 1920, quality: 0.85, maxFileSizeMB: 5, maxMegapixels: 40, maxOutputMB: 2 };
+const photoOptions = {
+    cropRatio: [16, 9],
+    maxSize: 1920,
+    quality: 0.85,
+    maxFileSizeMB: 5,
+    maxMegapixels: 40,
+    maxOutputMB: 2,
+} as const;
 
 export default function BranchDialog({ companies, branch }: { companies: CompanyOption[]; branch?: Branch }) {
     const ref = useRef<HTMLDialogElement>(null);

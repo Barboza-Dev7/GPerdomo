@@ -37,22 +37,28 @@ func (f *Save) Validate(r *web.Request) error {
 	return nil
 }
 
-func (f Save) ValidPhoto() bool {
+func (f Save) PhotoError() string {
+	const invalid = "La foto optimizada debe ser un WebP válido de hasta 1920 px en su lado más largo."
 	if f.Photo == nil {
-		return true
+		return ""
 	}
 	file, err := f.Photo.Open()
 	if err != nil {
-		return false
+		return invalid
 	}
 	defer file.Close()
 	size, err := webp.DecodeConfig(file)
 	if err != nil || size.Width <= 0 || size.Height <= 0 || max(size.Width, size.Height) > 1920 {
-		return false
+		return invalid
+	}
+	if size.Width*9 != size.Height*16 {
+		return "La foto de la sede debe tener una proporción horizontal de 16:9, por ejemplo 1600 × 900 px."
 	}
 	if _, err = file.Seek(0, 0); err != nil {
-		return false
+		return invalid
 	}
-	_, err = webp.Decode(file)
-	return err == nil
+	if _, err = webp.Decode(file); err != nil {
+		return invalid
+	}
+	return ""
 }

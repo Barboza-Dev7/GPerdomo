@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
 import { afterEach, expect, test, vi } from 'vite-plus/test';
 import { optimizeImage } from '../../../resources/js/services/images/optimize';
-import type { ImageResult } from '../../../resources/js/services/images/types';
+import { fitRatio, positionCrop, outputSize } from '../../../resources/js/services/images/crop';
+import type { Crop, ImageResult } from '../../../resources/js/services/images/types';
 
 const options = { maxSize: 1920, quality: 0.85, maxFileSizeMB: 5, maxMegapixels: 40, maxOutputMB: 2 };
 const file = new File(['photo'], 'original.jpg', { type: 'image/jpeg' });
@@ -33,14 +34,14 @@ test('cancels and releases the worker when closing the modal', async () => {
     expect(terminate).toHaveBeenCalledOnce();
 });
 
-async function runJob(width: number, height: number, encode: () => Promise<Blob>) {
+async function runJob(width: number, height: number, encode: () => Promise<Blob>, crop?: Crop, drawImage = vi.fn()) {
     const close = vi.fn();
     vi.stubGlobal('createImageBitmap', async () => ({ width, height, close }));
     vi.stubGlobal(
         'OffscreenCanvas',
         class {
             getContext() {
-                return { drawImage: vi.fn() };
+                return { drawImage };
             }
             convertToBlob = encode;
         },
@@ -49,10 +50,52 @@ async function runJob(width: number, height: number, encode: () => Promise<Blob>
     vi.stubGlobal('self', { postMessage });
     vi.resetModules();
     await import('../../../resources/js/services/images/optimize.worker');
-    await self.onmessage!(new MessageEvent('message', { data: { file, options } }));
+    const jobOptions = crop ? { ...options, cropRatio: [16, 9] } : options;
+    await self.onmessage!(new MessageEvent('message', { data: { file, options: jobOptions, crop } }));
     expect(close).toHaveBeenCalledOnce();
     return postMessage.mock.calls[0][0] as ImageResult;
 }
+
+test('keeps the frame inside a portrait and preserves exact 16:9 output at every zoom', () => {
+    const image = { width: 1081, height: 1921 };
+    const cropRatio = [16, 9] as const;
+    for (const zoom of [1, 1.5, 2.08, 4]) {
+        const size = fitRatio(image, cropRatio, zoom);
+        const crop = positionCrop(image, size, -300, 2500);
+        expect(crop.x).toBe(0);
+        expect(crop.y + crop.height).toBe(image.height);
+        expect(crop.width * 9).toBe(crop.height * 16);
+        expect(outputSize(crop, { ...options, cropRatio })).toEqual(size);
+    }
+});
+
+test('draws the selected part of the original directly into the final canvas', async () => {
+    const draw = vi.fn();
+    const crop = { x: 480, y: 360, width: 2560, height: 1440 };
+    const encode = vi.fn().mockResolvedValue(new Blob(['photo'], { type: 'image/webp' }));
+    const result = await runJob(4000, 3000, encode, crop, draw);
+    expect(draw).toHaveBeenCalledWith(
+        expect.objectContaining({ width: 4000, height: 3000 }),
+        480,
+        360,
+        2560,
+        1440,
+        0,
+        0,
+        1920,
+        1080,
+    );
+    expect(result).toMatchObject({ width: 1920, height: 1080 });
+    expect(encode).toHaveBeenCalledOnce();
+});
+
+test('refuses a frame extending past the original', async () => {
+    const encode = vi.fn();
+    expect(await runJob(800, 600, encode, { x: 1, y: 0, width: 800, height: 450 })).toMatchObject({
+        error: expect.stringContaining('recorte'),
+    });
+    expect(encode).not.toHaveBeenCalled();
+});
 
 test('keeps portrait proportions and only lowers quality when output exceeds 2 MB', async () => {
     const encode = vi

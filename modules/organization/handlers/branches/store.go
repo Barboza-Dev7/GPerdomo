@@ -26,8 +26,8 @@ func validate(r *web.Request, form *requests.Save) *web.Response {
 	if !data.HasCity(form.Department, form.City) {
 		return web.Invalid("city", "Selecciona una ciudad del departamento indicado.")
 	}
-	if !form.ValidPhoto() {
-		return web.Invalid("photo", "La foto optimizada debe ser un WebP válido de hasta 1920 px en su lado más largo.")
+	if message := form.PhotoError(); message != "" {
+		return web.Invalid("photo", message)
 	}
 	return nil
 }

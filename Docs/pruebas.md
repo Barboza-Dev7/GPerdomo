@@ -96,7 +96,7 @@ En un entorno de prueba y con datos descartables, recorre el flujo afectado. Las
 - Edita dos registros distintos. Verifica que cada uno cargue sus datos y que un alta posterior quede limpia.
 - Si hay logo, prueba conservar, sustituir, descartar el reemplazo, quitar y deshacer. Verifica el resultado después de recargar.
 - Comprueba filtros activos, cero coincidencias y el estado del listado sin registros. Al cambiar un componente compartido, revisa todas las vistas que lo usan.
-- En Sedes, cambia el departamento y comprueba que se vacíe la ciudad. Prueba fotos verticales, cuadradas y horizontales. Guarda, vuelve a editar y comprueba la selección y la imagen.
+- En Sedes, cambia el departamento y comprueba que se vacíe la ciudad. Selecciona una foto vertical, mueve el marco y ajusta el zoom. Compara la vista previa con el resultado 16:9. Vuelve a ajustar y cancela para comprobar que se conserva la selección. Las pruebas HTTP cubren el rechazo de archivos enviados directamente con otra proporción.
 
 ## Diagnóstico por síntoma
 

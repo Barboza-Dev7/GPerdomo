@@ -81,6 +81,10 @@ El formulario previene el envío HTML, comprueba `processing` y usa `post` o `pu
 
 ### Formulario de Sedes
 
+La opción `cropRatio: [16, 9]` de Sedes activa [ImageCropper](../resources/js/components/Forms/ImageCropper.tsx). El usuario mueve el marco con el ratón o las flechas y ajusta el zoom. [crop.ts](../resources/js/services/images/crop.ts) calcula las coordenadas en píxeles del original y limita el marco a sus bordes. La vista previa y el Worker usan el mismo cálculo de salida.
+
+**Cancelar** conserva la selección anterior. **Ajustar recorte** reutiliza el original local mientras el formulario está abierto. Al guardar se envía únicamente el WebP final. Para recuperar zonas descartadas después de guardar, vuelve a seleccionar el archivo original. Otros recursos pueden omitir `cropRatio` para optimizar sin editor.
+
 [El listado](../resources/js/pages/organization/branches/Index.tsx) abre [BranchDialog](../resources/js/pages/organization/branches/BranchDialog.tsx) con `companies` y, al editar, la fila `branch`. La carga diferida del diálogo incluye el catálogo local. Al crear se usa POST y al editar PUT a la URL del listado seguida de `/ID`. El formulario muestra la foto existente mediante `photo_url`. Consulta [cómo descartar o quitar una foto](acceso-y-archivos.md#foto-de-sede).
 
 La [utilidad de optimización](../resources/js/services/images/optimize.ts) inicia un Worker por selección. Al cerrar el modal se cancela el procesamiento. La vista previa muestra las dimensiones y los pesos antes y después. Para reutilizarla, define [ImageOptions](../resources/js/services/images/types.ts) en el nuevo recurso y ajusta los límites del servidor. El navegador debe admitir Web Workers, OffscreenCanvas y codificación WebP.

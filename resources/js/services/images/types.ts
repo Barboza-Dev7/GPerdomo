@@ -1,4 +1,5 @@
 export interface ImageOptions {
+    cropRatio?: readonly [number, number];
     maxSize: number;
     quality: number;
     maxFileSizeMB: number;
@@ -6,9 +7,17 @@ export interface ImageOptions {
     maxOutputMB: number;
 }
 
+export interface Crop {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+}
+
 export interface ImageJob {
     file: File;
     options: ImageOptions;
+    crop?: Crop;
 }
 
 export interface OptimizedImage {

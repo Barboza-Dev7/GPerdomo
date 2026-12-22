@@ -34,6 +34,13 @@ func TestCreateBranch(t *testing.T) {
 	c.ActingAs(&user).Get("/organizacion/empresas").AssertProp("companies.0.branch_count", 1)
 }
 
+const (
+	webp16x9  = "UklGRiQAAABXRUJQVlA4IBgAAAAwAQCdASoQAAkAAQAcJaQAA3AA/v4G0AA="
+	webp32x18 = "UklGRjIAAABXRUJQVlA4ICYAAADQAgCdASogABIAPlEkj0WjoiEUBAA4BQS0gAAe0dAAAP78+EAAAA=="
+	webp9x16  = "UklGRiQAAABXRUJQVlA4IBgAAAAwAQCdASoJABAAAQAcJaQAA3AA/v4G0AA="
+	webp16x10 = "UklGRiQAAABXRUJQVlA4IBgAAAAwAQCdASoQAAoAAQAcJaQAA3AA/v4G0AA="
+)
+
 func webpPhoto(t *testing.T, encoded string) webtest.File {
 	t.Helper()
 	content, err := base64.StdEncoding.DecodeString(encoded)
@@ -56,6 +63,8 @@ func TestBranchPhotoAndLocation(t *testing.T) {
 	c.ActingAs(&user).Post(branchesURL, form).AssertInvalid("city")
 	form.Set("city", "CIÉNAGA")
 	for _, invalid := range []webtest.File{
+		webpPhoto(t, webp9x16),
+		webpPhoto(t, webp16x10),
 		webtest.FakeFile("photo", "grande.webp", 2049),
 		webtest.FakeImage("photo", "original.png", 160, 90),
 		// 1921 × 1
@@ -65,7 +74,7 @@ func TestBranchPhotoAndLocation(t *testing.T) {
 		c.ActingAs(&user).Upload(branchesURL, form, invalid).AssertInvalid("photo")
 	}
 	c.AssertDatabaseCount("sedes", 0)
-	c.ActingAs(&user).Upload(branchesURL, form, webpPhoto(t, "UklGRiQAAABXRUJQVlA4IBgAAAAwAQCdASoKABAAAQAcJaQAA3AA/v4G0AA=")).AssertRedirect(branchesURL)
+	c.ActingAs(&user).Upload(branchesURL, form, webpPhoto(t, webp16x9)).AssertRedirect(branchesURL)
 	branch, err := model.Query[models.Branch]().Sole(c.Context())
 	if err != nil || branch.Photo == nil || !strings.HasSuffix(*branch.Photo, ".webp") {
 		t.Fatalf("Falta la foto: %v", err)
