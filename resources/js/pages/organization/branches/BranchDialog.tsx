@@ -1,6 +1,7 @@
 import { useForm } from '@inertiajs/react';
 import { useEffect, useId, useRef, useState } from 'react';
 import FormActions from '../../../components/Forms/FormActions';
+import PhotoUpload from '../../../components/Forms/PhotoUpload';
 import LocationSelect from '../../../components/Forms/LocationSelect';
 import Switch from '../../../components/Forms/Switch';
 import TextField, { FieldLabel, FieldError, fieldStyle } from '../../../components/Forms/TextField';
@@ -8,9 +9,11 @@ import { tabs } from '../../../components/Panel/tabs';
 import SideModal from '../../../components/UI/SideModal';
 import type { Branch, CompanyOption } from './types';
 
+const photoOptions = { maxSize: 1920, quality: 0.85, maxFileSizeMB: 5, maxMegapixels: 40, maxOutputMB: 2 };
+
 export default function BranchDialog({ companies, branch }: { companies: CompanyOption[]; branch?: Branch }) {
     const ref = useRef<HTMLDialogElement>(null);
-    const photoInput = useRef<HTMLInputElement>(null);
+    const [closed, setClosed] = useState(false);
     const formId = useId();
     const [checking, setChecking] = useState(false);
     const { data, setData, post, put, errors, processing, recentlySuccessful, clearErrors, setError } = useForm({
@@ -27,38 +30,7 @@ export default function BranchDialog({ companies, branch }: { companies: Company
     useEffect(() => {
         ref.current?.showModal();
     }, []);
-    const [preview, setPreview] = useState('');
-    useEffect(() => {
-        if (!data.photo) {
-            setPreview('');
-            return;
-        }
-        const url = URL.createObjectURL(data.photo);
-        setPreview(url);
-        return () => URL.revokeObjectURL(url);
-    }, [data.photo]);
-    const photo = data.photo ? preview : data.remove_photo ? undefined : branch?.photo_url;
     const close = () => ref.current?.close();
-    async function selectPhoto(input: HTMLInputElement) {
-        const file = input.files?.[0];
-        clearErrors('photo');
-        setData('photo', null);
-        if (!file) return;
-        setChecking(true);
-        try {
-            if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || file.size > 2097152)
-                throw new Error();
-            const image = await createImageBitmap(file);
-            const { width, height } = image;
-            image.close();
-            if (width * height > 40000000) throw new Error();
-            setData((previous) => ({ ...previous, photo: file, remove_photo: false }));
-        } catch {
-            setError('photo', 'No se pudo aceptar la foto. Verifica el formato, el peso y la resolución.');
-        } finally {
-            setChecking(false);
-        }
-    }
     return (
         <>
             {recentlySuccessful && (
@@ -72,12 +44,16 @@ export default function BranchDialog({ companies, branch }: { companies: Company
             <SideModal
                 ref={ref}
                 title={branch ? 'Editar sede' : 'Crear sede'}
-                onClose={() => setData('photo', null)}
+                onClose={() => {
+                    setClosed(true);
+                    setData('photo', null);
+                }}
                 footer={
                     <FormActions
                         formId={formId}
                         onCancel={close}
                         processing={processing || checking}
+                        busyLabel={checking ? 'Optimizando…' : 'Guardando…'}
                         submitLabel={branch ? 'Guardar cambios' : 'Crear sede'}
                     />
                 }
@@ -87,11 +63,7 @@ export default function BranchDialog({ companies, branch }: { companies: Company
                     className="space-y-5 text-sm font-semibold"
                     onSubmit={(e) => {
                         e.preventDefault();
-                        if (errors.photo) {
-                            photoInput.current?.focus();
-                            return;
-                        }
-                        if (processing || checking) return;
+                        if (errors.photo || processing || checking) return;
                         const url = tabs['organization/branches/Index'].url;
                         const options = { preserveScroll: true, onSuccess: close };
                         if (branch) put(url + '/' + branch.id, options);
@@ -161,59 +133,23 @@ export default function BranchDialog({ companies, branch }: { companies: Company
                         onChange={(value) => setData('active', value)}
                         error={errors.active}
                     />
-                    <label className="block">
-                        <FieldLabel label="Foto de la sede" />
-                        <input
-                            ref={photoInput}
-                            type="file"
-                            name="photo"
-                            disabled={checking || processing}
-                            accept="image/jpeg,image/png,image/webp"
-                            onChange={(e) => void selectPhoto(e.currentTarget)}
-                            className="mt-2 block w-full cursor-pointer truncate rounded-xl border border-dashed border-primary-border bg-primary-soft/50 p-3 font-normal text-muted file:mr-3 file:cursor-pointer file:rounded-lg file:bg-primary-tint file:px-3 file:py-2 file:font-semibold file:text-link"
-                        />
-                        <span className="mt-1 block font-normal text-muted">
-                            JPG, PNG o WebP de hasta 2 MB y 40 megapíxeles.
-                        </span>
-                        <FieldError error={errors.photo} />
-                    </label>
-                    {photo && (
-                        <img
-                            src={photo}
-                            alt={data.photo ? 'Vista previa de la nueva foto' : 'Foto actual de la sede'}
-                            className="mx-auto max-h-72 max-w-full rounded-xl object-contain"
-                        />
-                    )}
-                    {data.remove_photo && (
-                        <p className="text-muted">
-                            La foto se quitará al guardar.{' '}
-                            <button
-                                type="button"
-                                disabled={processing || checking}
-                                className="cursor-pointer text-link hover:underline"
-                                onClick={() => setData('remove_photo', false)}
-                            >
-                                Deshacer
-                            </button>
-                        </p>
-                    )}
-                    {(photo || data.photo || errors.photo) && (
-                        <button
-                            type="button"
-                            className="cursor-pointer text-link hover:underline"
-                            disabled={processing || checking}
-                            onClick={() => {
-                                if (photoInput.current) photoInput.current.value = '';
-                                setData({
-                                    ...data,
-                                    photo: null,
-                                    remove_photo: !data.photo && !errors.photo && !!branch?.photo_url,
-                                });
+                    {!closed && (
+                        <PhotoUpload
+                            label="Foto de la sede"
+                            options={photoOptions}
+                            current={branch?.photo_url}
+                            file={data.photo}
+                            remove={data.remove_photo}
+                            error={errors.photo}
+                            busy={checking}
+                            disabled={processing}
+                            onBusy={setChecking}
+                            onError={(message) => setError('photo', message)}
+                            onChange={(photo, remove_photo) => {
                                 clearErrors('photo');
+                                setData((previous) => ({ ...previous, photo, remove_photo }));
                             }}
-                        >
-                            {errors.photo || (data.photo && branch?.photo_url) ? 'Descartar cambio' : 'Quitar foto'}
-                        </button>
+                        />
                     )}
                 </form>
             </SideModal>

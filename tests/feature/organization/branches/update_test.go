@@ -12,7 +12,6 @@ import (
 	"go.laravel.com/db"
 	"go.laravel.com/laraveltest"
 	"go.laravel.com/model"
-	"go.laravel.com/webtest"
 
 	"app/database/factories"
 	"app/modules/organization/models"
@@ -56,7 +55,7 @@ func updateWithPhoto(t *testing.T, path string, form url.Values, content []byte)
 			t.Fatal(err)
 		}
 	}
-	part, err := w.CreateFormFile("photo", "nueva.png")
+	part, err := w.CreateFormFile("photo", "nueva.webp")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -79,20 +78,20 @@ func TestUpdateBranchPhoto(t *testing.T) {
 		t.Fatal(err)
 	}
 	form := url.Values{"company_id": {strconv.FormatInt(company.ID, 10)}, "name": {"centro"}, "address": {"calle 1"}, "department": {"MAGDALENA"}, "city": {"SANTA MARTA"}}
-	c.ActingAs(&user).Upload(branchesURL, form, webtest.FakeImage("photo", "original.png", 160, 90)).AssertRedirect(branchesURL)
+	c.ActingAs(&user).Upload(branchesURL, form, webpPhoto(t, "UklGRiQAAABXRUJQVlA4IBgAAAAwAQCdASoQAAoAAQAcJaQAA3AA/v4G0AA=")).AssertRedirect(branchesURL)
 	branch, err := model.Query[models.Branch]().Sole(c.Context())
 	if err != nil || branch.Photo == nil {
 		t.Fatalf("foto inicial: %v", err)
 	}
 	path := branchesURL + "/" + strconv.FormatInt(branch.ID, 10)
 	c.ActingAs(&user).Get(branchesURL).AssertProp("branches.0.photo_url", path+"/foto").AssertPropMissing("branches.0.photo")
-	c.ActingAs(&user).Get(path+"/foto").AssertOK().AssertHeader("Content-Type", "image/png")
+	c.ActingAs(&user).Get(path+"/foto").AssertOK().AssertHeader("Content-Type", "image/webp")
 	form.Set("name", "norte")
 	c.ActingAs(&user).Put(path, form).AssertRedirect(branchesURL)
 	c.ActingAs(&user).Do(updateWithPhoto(t, path, form, []byte("invalid"))).AssertInvalid("photo")
 	c.AssertDatabaseHas("sedes", db.Values{"id": branch.ID, "foto": *branch.Photo, "nombre": "NORTE"})
 	c.Disk("local").AssertExists(*branch.Photo)
-	c.ActingAs(&user).Do(updateWithPhoto(t, path, form, webtest.FakeImage("photo", "cuadrada.png", 100, 100).Content)).AssertRedirect(branchesURL)
+	c.ActingAs(&user).Do(updateWithPhoto(t, path, form, webpPhoto(t, "UklGRiQAAABXRUJQVlA4IBgAAAAwAQCdASoKABAAAQAcJaQAA3AA/v4G0AA=").Content)).AssertRedirect(branchesURL)
 	updated, err := model.Find[models.Branch](c.Context(), branch.ID)
 	if err != nil || updated.Photo == nil || *updated.Photo == *branch.Photo {
 		t.Fatalf("foto de reemplazo: %v", err)

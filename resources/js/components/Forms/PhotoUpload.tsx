@@ -1,0 +1,144 @@
+import { useEffect, useRef, useState } from 'react';
+import { optimizeImage } from '../../services/images/optimize';
+import type { ImageOptions, OptimizedImage } from '../../services/images/types';
+import { FieldLabel, FieldError } from './TextField';
+
+interface Props {
+    label: string;
+    options: ImageOptions;
+    current?: string;
+    file: File | null;
+    remove: boolean;
+    error?: string;
+    busy: boolean;
+    disabled: boolean;
+    onChange: (file: File | null, remove: boolean) => void;
+    onBusy: (busy: boolean) => void;
+    onError: (error: string) => void;
+}
+
+function fileSize(bytes: number) {
+    return bytes >= 1024 ** 2 ? (bytes / 1024 ** 2).toFixed(2) + ' MB' : Math.ceil(bytes / 1024) + ' KB';
+}
+
+export default function PhotoUpload({
+    label,
+    options,
+    current,
+    file,
+    remove,
+    error,
+    busy,
+    disabled,
+    onChange,
+    onBusy,
+    onError,
+}: Props) {
+    const job = useRef<AbortController | null>(null);
+    const [result, setResult] = useState<OptimizedImage | null>(null);
+    const [preview, setPreview] = useState('');
+    useEffect(() => () => job.current?.abort(), []);
+    useEffect(() => {
+        if (!file) return;
+        const url = URL.createObjectURL(file);
+        setPreview(url);
+        return () => URL.revokeObjectURL(url);
+    }, [file]);
+    const photo = file ? preview : remove ? undefined : current;
+
+    async function select(input: HTMLInputElement) {
+        const original = input.files?.[0];
+        if (!original) return;
+        input.value = '';
+        const controller = new AbortController();
+        job.current = controller;
+        onBusy(true);
+        onChange(null, false);
+        setResult(null);
+        try {
+            const optimized = await optimizeImage(original, options, controller.signal);
+            if (controller.signal.aborted) return;
+            setResult(optimized);
+            onChange(optimized.file, false);
+        } catch (reason) {
+            if (!controller.signal.aborted)
+                onError(reason instanceof Error ? reason.message : 'No se pudo optimizar la foto.');
+        } finally {
+            if (!controller.signal.aborted) {
+                job.current = null;
+                onBusy(false);
+            }
+        }
+    }
+
+    return (
+        <div className="space-y-3">
+            <label className="block">
+                <FieldLabel label={label} />
+                <input
+                    type="file"
+                    disabled={disabled || busy}
+                    accept="image/jpeg,image/png,image/webp"
+                    aria-invalid={!!error}
+                    onChange={(e) => void select(e.currentTarget)}
+                    className="mt-2 block w-full cursor-pointer truncate rounded-xl border border-dashed border-primary-border bg-primary-soft/50 p-3 font-normal text-muted file:mr-3 file:cursor-pointer file:rounded-lg file:bg-primary-tint file:px-3 file:py-2 file:font-semibold file:text-link"
+                />
+                <span className="mt-1 block font-normal text-muted">
+                    JPG, PNG o WebP de hasta {options.maxFileSizeMB} MB y {options.maxMegapixels} megapíxeles. Se
+                    guardará en WebP con un máximo de {options.maxSize} px en el lado más largo.
+                </span>
+                <FieldError error={error} />
+            </label>
+            {busy && (
+                <p role="status" className="text-link">
+                    Optimizando foto…
+                </p>
+            )}
+            {photo && (
+                <img
+                    src={photo}
+                    alt={file ? 'Vista previa de la foto optimizada' : 'Foto actual'}
+                    className="mx-auto max-h-72 max-w-full rounded-xl object-contain"
+                />
+            )}
+            {file && result && (
+                <div role="status" className="rounded-xl bg-primary-soft p-3">
+                    <p className="text-link">
+                        Foto optimizada · {result.width} × {result.height} px
+                    </p>
+                    <p className="mt-1 font-normal">
+                        Original {fileSize(result.originalSize)} · WebP {fileSize(file.size)}
+                        {file.size < result.originalSize &&
+                            ` · ${Math.floor((1 - file.size / result.originalSize) * 100)} % menos`}
+                    </p>
+                </div>
+            )}
+            {remove && (
+                <p className="text-muted">
+                    La foto se quitará al guardar.{' '}
+                    <button
+                        type="button"
+                        disabled={disabled || busy}
+                        className="cursor-pointer text-link hover:underline"
+                        onClick={() => onChange(null, false)}
+                    >
+                        Deshacer
+                    </button>
+                </p>
+            )}
+            {(photo || file || error) && !busy && (
+                <button
+                    type="button"
+                    className="cursor-pointer text-link hover:underline"
+                    disabled={disabled || busy}
+                    onClick={() => {
+                        setResult(null);
+                        onChange(null, !file && !error && !!current);
+                    }}
+                >
+                    {error || (file && current) ? 'Descartar cambio' : 'Quitar foto'}
+                </button>
+            )}
+        </div>
+    );
+}

@@ -58,6 +58,7 @@ Los ejemplos completos son [CompanyDialog](../resources/js/pages/organization/co
 | --- | --- |
 | [TextField](../resources/js/components/Forms/TextField.tsx) | Exportación predeterminada para texto. `TextArea`, `FieldLabel` y `FieldError` son exportaciones con nombre del mismo archivo. Pasa `label`, `name`, `value`, `onChange` y `error`. |
 | [Switch](../resources/js/components/Forms/Switch.tsx) | Usa `checked` booleano. `onChange` recibe el valor booleano. |
+| [PhotoUpload](../resources/js/components/Forms/PhotoUpload.tsx) | Para fotos de sedes. Recibe `options`, la URL actual y el estado del formulario. `onBusy` bloquea el envío, `onError` informa el fallo y `onChange` entrega el WebP o la instrucción de retirar la foto. |
 | [LogoUpload](../resources/js/components/Forms/LogoUpload.tsx) | Recibe `current`, `file`, `remove` y `error`. `onChange(file, remove)` actualiza los dos campos juntos. |
 | [LocationSelect](../resources/js/components/Forms/LocationSelect.tsx) | Recibe `department`, `city`, `errors` y `onChange`. Al cambiar de departamento limpia la ciudad. |
 | [FormActions](../resources/js/components/Forms/FormActions.tsx) | Recibe `formId`, `onCancel`, `processing` y `submitLabel`. El ID enlaza el botón del pie con el formulario interior. |
@@ -81,6 +82,8 @@ El formulario previene el envío HTML, comprueba `processing` y usa `post` o `pu
 ### Formulario de Sedes
 
 [El listado](../resources/js/pages/organization/branches/Index.tsx) abre [BranchDialog](../resources/js/pages/organization/branches/BranchDialog.tsx) con `companies` y, al editar, la fila `branch`. La carga diferida del diálogo incluye el catálogo local. Al crear se usa POST y al editar PUT a la URL del listado seguida de `/ID`. El formulario muestra la foto existente mediante `photo_url`. Consulta [cómo descartar o quitar una foto](acceso-y-archivos.md#foto-de-sede).
+
+La [utilidad de optimización](../resources/js/services/images/optimize.ts) inicia un Worker por selección. Al cerrar el modal se cancela el procesamiento. La vista previa muestra las dimensiones y los pesos antes y después. Para reutilizarla, define [ImageOptions](../resources/js/services/images/types.ts) en el nuevo recurso y ajusta los límites del servidor. El navegador debe admitir Web Workers, OffscreenCanvas y codificación WebP.
 
 Para reutilizar los desplegables, inicializa `department` y `city` con los nombres guardados o con cadenas vacías. Actualiza ambos campos en una sola operación.
 

@@ -81,6 +81,7 @@ Comprueba que las entradas inválidas no persistan cambios. Para archivos usa `l
 `npm run test:frontend` ejecuta Vitest mediante Vite Plus en `tests/frontend`. Los archivos `*.test.tsx` usan `// @vitest-environment happy-dom` para simular el DOM. Monta el componente, comprueba lo que se ve o envía y limpia el montaje y los sustitutos al finalizar.
 
 - [Workspace.test.tsx](../tests/frontend/Workspace.test.tsx) simula una vista rota, comprueba la URL del reintento, muestra una respuesta válida y verifica que otra pestaña conserve su borrador.
+- [optimize.test.ts](../tests/frontend/images/optimize.test.ts) comprueba límites, cancelación, proporciones y calidad con el lienzo simulado. En el navegador comprueba también que la salida real sea WebP y el botón de guardar permanezca desactivado durante la conversión.
 - [BranchDialog.test.tsx](../tests/frontend/organization/branches/BranchDialog.test.tsx) verifica los datos de edición, quitar y deshacer la retirada de la foto y el PUT a la sede seleccionada.
 
 Las pruebas sustituyen las llamadas al router. Para comprobar la escritura en base de datos y el disco privado ejecuta también las pruebas HTTP de Go.

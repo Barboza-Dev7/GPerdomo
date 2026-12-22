@@ -62,7 +62,9 @@ El sistema de archivos y PostgreSQL no comparten una transacción. Si más adela
 
 ## Foto de sede
 
-[BranchDialog](../resources/js/pages/organization/branches/BranchDialog.tsx) y el [request](../modules/organization/requests/branches/save.go) admiten fotos de cualquier proporción. La vista previa muestra la imagen completa. Se acepta JPG, PNG o WebP de hasta 2 MB y 40 megapíxeles. Go comprueba las dimensiones antes de decodificar la imagen completa para limitar el consumo de memoria.
+[PhotoUpload](../resources/js/components/Forms/PhotoUpload.tsx) acepta JPG, PNG o WebP de cualquier proporción. [BranchDialog](../resources/js/pages/organization/branches/BranchDialog.tsx) configura un máximo de 5 MB y 40 megapíxeles para el original. El [Worker](../resources/js/services/images/optimize.worker.ts) respeta la orientación y reduce el lado mayor a 1920 px como máximo, sin ampliar ni recortar. Intenta WebP con calidad 85 % y baja a 75, 65 y 55 % si supera 2 MB. Si falla, hay que descartar el cambio o elegir otra foto.
+
+El [request](../modules/organization/requests/branches/save.go) valida el WebP recibido, su peso de hasta 2 MB y sus dimensiones de hasta 1920 px por lado. Solo se guarda el resultado. Las fotos anteriores se conservan en su formato original hasta que se reemplacen o retiren. Los logos siguen usando LogoUpload.
 
 | Acción en edición | Datos enviados | Efecto al guardar |
 | --- | --- | --- |

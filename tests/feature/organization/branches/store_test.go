@@ -1,8 +1,10 @@
 package branches_test
 
 import (
+	"encoding/base64"
 	"net/url"
 	"strconv"
+	"strings"
 	"testing"
 
 	"go.laravel.com/db"
@@ -32,6 +34,15 @@ func TestCreateBranch(t *testing.T) {
 	c.ActingAs(&user).Get("/organizacion/empresas").AssertProp("companies.0.branch_count", 1)
 }
 
+func webpPhoto(t *testing.T, encoded string) webtest.File {
+	t.Helper()
+	content, err := base64.StdEncoding.DecodeString(encoded)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return webtest.File{Field: "photo", Name: "sede.webp", Content: content}
+}
+
 func TestBranchPhotoAndLocation(t *testing.T) {
 	c := tests.New(t, laraveltest.FakeDisk("local"), laraveltest.FakeDisk("public"))
 	user := c.Create(factories.User)
@@ -45,15 +56,18 @@ func TestBranchPhotoAndLocation(t *testing.T) {
 	c.ActingAs(&user).Post(branchesURL, form).AssertInvalid("city")
 	form.Set("city", "CIÉNAGA")
 	for _, invalid := range []webtest.File{
-		webtest.FakeFile("photo", "grande.jpg", 2049),
+		webtest.FakeFile("photo", "grande.webp", 2049),
+		webtest.FakeImage("photo", "original.png", 160, 90),
+		// 1921 × 1
+		webpPhoto(t, "UklGRmwAAABXRUJQVlA4IGAAAACwCQCdASqBBwEAPlEokkcjoqGhIEgAcAoJaW7hdgEbQBPa9FXCDIIaqk122i4QZBDVUmu20XCDIIaqk122i4QZBDVUmu20XCDIIaqk122i4QZBDVUfgAD+/9SjAAAAAAA="),
 		{Field: "photo", Name: "foto.jpg", Content: []byte("invalid")},
 	} {
 		c.ActingAs(&user).Upload(branchesURL, form, invalid).AssertInvalid("photo")
 	}
 	c.AssertDatabaseCount("sedes", 0)
-	c.ActingAs(&user).Upload(branchesURL, form, webtest.FakeImage("photo", "vertical.png", 90, 160)).AssertRedirect(branchesURL)
+	c.ActingAs(&user).Upload(branchesURL, form, webpPhoto(t, "UklGRiQAAABXRUJQVlA4IBgAAAAwAQCdASoKABAAAQAcJaQAA3AA/v4G0AA=")).AssertRedirect(branchesURL)
 	branch, err := model.Query[models.Branch]().Sole(c.Context())
-	if err != nil || branch.Photo == nil {
+	if err != nil || branch.Photo == nil || !strings.HasSuffix(*branch.Photo, ".webp") {
 		t.Fatalf("Falta la foto: %v", err)
 	}
 	c.AssertDatabaseHas("sedes", db.Values{"activa": false, "telefono": "123", "ciudad": "CIÉNAGA"})
