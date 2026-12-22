@@ -1,5 +1,5 @@
 import type { ComponentProps } from 'react';
-const style =
+export const fieldStyle =
     'mt-2 block w-full rounded-xl border border-border bg-surface px-4 py-3 font-normal placeholder:text-placeholder focus:border-primary focus:ring-3 focus:ring-primary-tint focus:outline-none';
 
 interface FieldProps {
@@ -29,7 +29,7 @@ export default function TextField({ label, error, ...input }: FieldProps & Compo
     return (
         <label className="block">
             <FieldLabel label={label} required={input.required} />
-            <input {...input} aria-invalid={!!error} className={style} />
+            <input {...input} aria-invalid={!!error} className={fieldStyle} />
             <FieldError error={error} />
         </label>
     );
@@ -38,7 +38,7 @@ export function TextArea({ label, error, ...input }: FieldProps & ComponentProps
     return (
         <label className="block">
             <FieldLabel label={label} required={input.required} />
-            <textarea {...input} aria-invalid={!!error} className={style + ' resize-y'} />
+            <textarea {...input} aria-invalid={!!error} className={fieldStyle + ' resize-y'} />
             <FieldError error={error} />
         </label>
     );

@@ -33,7 +33,7 @@ func TestCompanyUpdate(t *testing.T) {
 	c.Put(path, data).AssertRedirect("/login")
 	c.ActingAs(&user).Put(companiesURL+"/999999", data).AssertNotFound()
 	c.ActingAs(&user).Put(path, data).AssertRedirect(companiesURL)
-	c.AssertDatabaseHas("empresas", db.Values{"id": a.ID, "razon_social": "Actualizada", "nombre_comercial": nil, "nit": "001", "activa": false})
+	c.AssertDatabaseHas("empresas", db.Values{"id": a.ID, "razon_social": "ACTUALIZADA", "nombre_comercial": nil, "nit": "001", "activa": false})
 	data.Set("nit", "002")
 	c.ActingAs(&user).Put(path, data).AssertInvalid("nit")
 	c.AssertDatabaseCount("empresas", 2)

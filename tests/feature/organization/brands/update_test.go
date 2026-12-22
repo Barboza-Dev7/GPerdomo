@@ -32,11 +32,11 @@ func TestBrandUpdate(t *testing.T) {
 	c.Put(path, data).AssertRedirect("/login")
 	c.ActingAs(&user).Put(brandsURL+"/999999", data).AssertNotFound()
 	c.ActingAs(&user).Put(path, data).AssertRedirect(brandsURL)
-	c.AssertDatabaseHas("marcas", db.Values{"id": brand.ID, "nombre": "Original", "descripcion": nil, "activa": false})
+	c.AssertDatabaseHas("marcas", db.Values{"id": brand.ID, "nombre": "ORIGINAL", "descripcion": nil, "activa": false})
 	data.Set("name", " ")
 	c.ActingAs(&user).Put(path, data).AssertInvalid("name")
-	c.ActingAs(&user).PutJSON(path, map[string]any{"name": "Nueva  marca", "description": "Nueva descripción", "active": true, "logo": nil, "remove_logo": false}).AssertRedirect(brandsURL)
-	c.AssertDatabaseHas("marcas", db.Values{"id": brand.ID, "nombre": "Nueva marca", "descripcion": "Nueva descripción", "activa": true})
+	c.ActingAs(&user).PutJSON(path, map[string]any{"name": "Nueva  marca", "description": "área de GP.", "active": true, "logo": nil, "remove_logo": false}).AssertRedirect(brandsURL)
+	c.AssertDatabaseHas("marcas", db.Values{"id": brand.ID, "nombre": "NUEVA MARCA", "descripcion": "Área de GP.", "activa": true})
 	c.AssertDatabaseCount("marcas", 1)
 }
 
@@ -78,7 +78,7 @@ func TestBrandUpdateLogo(t *testing.T) {
 		t.Fatal(err)
 	}
 	c.ActingAs(&user).Do(updateWithLogo(t, path, "OTRA")).AssertInvalid("name")
-	c.AssertDatabaseHas("marcas", db.Values{"id": brand.ID, "nombre": "Original", "logo": *brand.Logo})
+	c.AssertDatabaseHas("marcas", db.Values{"id": brand.ID, "nombre": "ORIGINAL", "logo": *brand.Logo})
 	c.Disk("local").AssertExists(*brand.Logo)
 	for file, err := range storage.Use("local").Files(c.Context(), "organizacion/marcas/logos") {
 		if err != nil || file != *brand.Logo {

@@ -9,7 +9,7 @@ interface Filters {
 }
 interface Props {
     resource: string;
-    onCreate: () => void;
+    onCreate?: () => void;
     filters?: Filters;
 }
 const control = 'h-[2.8em] rounded-[0.75em] border border-border bg-surface px-[0.8em]';
@@ -23,7 +23,12 @@ export default function TableToolbar({ resource, onCreate, filters }: Props) {
                 filters?.onSearch(filters.input.current?.value.trim().toLocaleLowerCase('es') ?? '');
             }}
         >
-            <Button variant="primary" className="flex h-full items-center gap-2 font-bold" onClick={onCreate}>
+            <Button
+                variant="primary"
+                className="flex h-full items-center gap-2 font-bold disabled:cursor-default!"
+                disabled={!onCreate}
+                onClick={onCreate}
+            >
                 <Icon name="plus" className="size-[1.2em]" /> Nueva {resource}
             </Button>
             <label

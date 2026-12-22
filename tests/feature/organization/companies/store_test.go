@@ -27,7 +27,7 @@ func TestCompanyRequiresSession(t *testing.T) {
 func TestCompanyWithPrivateLogo(t *testing.T) {
 	c := tests.New(t, laraveltest.FakeDisk("local"), laraveltest.FakeDisk("public"))
 	user := c.Create(factories.User)
-	data := url.Values{"legal_name": {"Empresa Uno"}, "trade_name": {"Uno"}, "nit": {"00123"}, "active": {"0"}}
+	data := url.Values{"legal_name": {"compañía Uno"}, "trade_name": {"Única"}, "nit": {"00123"}, "active": {"0"}}
 	logo := webtest.FakeImage("logo", "brand.png", 64, 64)
 	c.ActingAs(&user).Upload(companiesURL, data, logo).AssertRedirect(companiesURL)
 	e, err := model.Query[models.Company]().Sole(c.Context())
@@ -38,6 +38,9 @@ func TestCompanyWithPrivateLogo(t *testing.T) {
 		t.Fatalf("empresa incorrecta: %+v", e)
 	}
 	c.Disk("local").AssertExists(*e.Logo)
+	if e.LegalName != "COMPAÑÍA UNO" || e.TradeName == nil || *e.TradeName != "ÚNICA" {
+		t.Fatal("expected uppercase legal and trade names")
+	}
 	c.Disk("public").AssertMissing(*e.Logo)
 	path := companiesURL + "/" + strconv.FormatInt(e.ID, 10) + "/logo"
 	if e.UpdatedAt != nil {

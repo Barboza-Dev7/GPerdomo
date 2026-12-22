@@ -2,7 +2,7 @@
 
 [Índice por tarea](README.md) · [Backend](backend.md) · [Frontend](frontend.md)
 
-GPerdomo es un monolito modular. Un proceso Laravel Go atiende las rutas web, usa PostgreSQL y entrega páginas React con Inertia. Organización es el módulo de referencia. Empresas y Marcas son recursos del mismo módulo. El frontend está orientado al escritorio.
+GPerdomo es un monolito modular. Un proceso Laravel Go atiende las rutas web, usa PostgreSQL y entrega páginas React con Inertia. Organización es el módulo de referencia. Empresas, Marcas y Sedes son recursos del mismo módulo. El frontend está orientado al escritorio.
 
 ## Recorrido de una solicitud
 
@@ -14,7 +14,7 @@ main.go → bootstrap.Options() → Packages → organization.Register()
 GET /organizacion/marcas
   → sesión y autenticación → brands.Index → consulta de Brand
   → inertia.Render("organization/brands/Index", props)
-  → AppLayout → Workspace → Index.tsx → BrandDialog
+  → AppLayout → Workspace → ErrorBoundary → Index.tsx → BrandDialog
 
 PUT /organizacion/marcas/{brand}
   → brands.Update → modelo de la URL → Save.Validate
@@ -34,28 +34,13 @@ En creación, `Store` recibe un POST y llama a `Create`. En un error de validaci
 | Recurso | Un paquete de handlers, un request cuando recibe datos, un modelo cuando hay persistencia y servicios para operaciones de negocio. El catálogo de Marcas sirve de ejemplo. |
 | Compartido | [services/services.go](../services/services.go) construye los servicios de aplicación. [services/files](../services/files/private.go) contiene funciones reutilizables que se importan directamente. |
 | Presentación | [resources/views/app.html](../resources/views/app.html) es la plantilla raíz. [resources/js/app.tsx](../resources/js/app.tsx) inicia Inertia. Los módulos tienen páginas bajo [pages](../resources/js/pages/). |
-| Pruebas | [tests.New](../tests/tests.go) prepara una aplicación de prueba. [tests/feature](../tests/feature/) reproduce la división por recurso. |
+| Pruebas | [tests.New](../tests/tests.go) prepara una aplicación de prueba. [tests/feature](../tests/feature/) reproduce la división por recurso. [tests/frontend](../tests/frontend/) cubre componentes y flujos de React. |
 
 Otros puntos de extensión ya registrados en bootstrap son [comandos](../commands/commands.go), [tareas programadas](../commands/schedule.go), [listeners](../listeners/listeners.go) y [jobs](../jobs/jobs.go). Antes de incorporar una tarea asíncrona consulta la guía de colas del repositorio.
 
 ## Convenciones que seguimos
 
-| Elemento | Convención | Ejemplo |
-| --- | --- | --- |
-| Módulo | Inglés, minúsculas, carpeta y paquete con el mismo nombre | `organization` |
-| Recurso | Inglés, plural en rutas internas del código, carpetas y colecciones | `companies`, `brands` |
-| Modelo | Inglés, singular, PascalCase | `Company`, `Brand` |
-| Handlers del módulo | Archivo por acción, función Go pública | `index.go → Index`, `store.go → Store`, `update.go → Update` |
-| Requests | `Save` compartido si las reglas coinciden. Separar cuando la entrada o las reglas diverjan | `requests/brands/save.go` |
-| Servicios | Verbo en inglés, operación acotada | `services/brands/create.go → Create` |
-| Ruta nombrada | Módulo, recurso y acción separados por punto | `organization.companies.update` |
-| Página | Clave exacta de Inertia y de la pestaña, con `Index` en mayúscula inicial | `organization/companies/Index` |
-| React | Componentes PascalCase, variables camelCase, hooks con prefijo `use` | `CompanyDialog`, `openDialog`, `useTabs` |
-| Datos | Los campos de formulario y fila usan las claves del contrato. Las props del panel usan camelCase | `legal_name`, `logo_url`, `totalCompanies` |
-| Pantalla | Etiquetas, mensajes y URL de navegación en español | `Editar empresa`, `/organizacion/empresas` |
-| Pruebas | Archivos `*_test.go` por comportamiento, pruebas `Test…` | `tests/feature/organization/brands/update_test.go` |
-
-**Compatibilidad.** Las tablas, columnas, carpetas de almacenamiento y nombres de migraciones ya registrados conservan sus identificadores históricos en español. No deduzcas el nombre físico a partir del tipo Go. Revisa `TableName()`, los tags `db` y el registro de migraciones. Los identificadores antiguos de pestañas están en `previousKeys`.
+Consulta [Convenciones](convenciones.md) para nombres, compatibilidad con la base de datos y criterios compartidos de implementación y pruebas.
 
 ## Cómo decidir dónde colocar código
 
@@ -68,10 +53,18 @@ Otros puntos de extensión ya registrados en bootstrap son [comandos](../command
 
 | Área | Implementado | Pendiente o de ejemplo |
 | --- | --- | --- |
-| Organización | Totales de Empresas y Marcas en PostgreSQL | Sedes y Empleados tienen cantidades fijas. Hay tarjetas de recursos aún sin ruta. |
-| Empresas | Listado, creación, edición, estado y logo | Búsqueda, filtro, exportación y estructura están deshabilitados. Los indicadores de relaciones y puestos son provisionales. |
+| Organización | Totales de Empresas, Marcas y Sedes en PostgreSQL | Empleados tiene una cantidad fija. Hay tarjetas de recursos aún sin ruta. |
+| Empresas | Listado, creación, edición, estado, logo y número de sedes | Búsqueda y filtro están deshabilitados. Los indicadores de marcas, empleados y puestos son provisionales. |
 | Marcas | Listado, creación, edición, estado, logo y filtros locales | El filtrado trabaja sobre el listado completo. |
-| Ambos recursos | Lectura y escritura autenticadas | Sin eliminación definitiva, paginación de servidor ni permisos diferenciados por rol. |
+| Sedes | [Listado, creación y edición](../resources/js/pages/organization/branches/Index.tsx), ubicación y foto privada | Ver, buscar y filtrar por estado siguen pendientes. |
+| Los tres recursos | Lectura y escritura autenticadas | Sin eliminación definitiva, paginación de servidor ni permisos diferenciados por rol. |
 | Panel | Restaura las pestañas y conserva páginas montadas al cambiar de pestaña | La protección de borradores depende de cada formulario. El cierre de los modales actuales puede descartar cambios. |
 
 Estos límites describen el código revisado. Al implementar una de estas capacidades actualiza la tabla y sus pruebas.
+
+
+## Ubicaciones y fotos de sedes
+
+[LocationSelect](../resources/js/components/Forms/LocationSelect.tsx) recibe `department`, `city`, `errors` y `onChange`. El diálogo carga el [catálogo colombiano](../resources/data/colombia.json) bajo demanda. Para actualizarlo usa [DIVIPOLA del portal de datos abiertos](https://www.datos.gov.co/resource/gdxc-w37w.json?%24limit=2000), agrupa `nom_mpio` por `dpto` y ordena los nombres. Go incorpora ese mismo JSON al compilar. Reconstruye ambos al cambiar el catálogo.
+
+El [request de sedes](../modules/organization/requests/branches/save.go) convierte nombre y dirección a mayúsculas y revisa la foto opcional. El handler verifica la pareja departamento y ciudad. El [servicio](../modules/organization/services/branches/create.go) guarda la imagen en el disco privado local bajo `organizacion/sedes/fotos`. Se admite JPG, PNG o WebP en cualquier proporción, hasta 2 MB y 40 megapíxeles. La ruta interna se omite en las respuestas.

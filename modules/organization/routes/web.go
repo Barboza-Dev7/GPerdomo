@@ -5,15 +5,21 @@ import (
 	"go.laravel.com/config"
 	"go.laravel.com/routing"
 
+	"app/modules/organization/handlers/branches"
 	"app/modules/organization/handlers/brands"
 	"app/modules/organization/handlers/companies"
 	"app/modules/organization/handlers/logos"
 	"app/modules/organization/handlers/organization"
+	"app/modules/organization/handlers/photos"
 )
 
 func Web(route *routing.Router, cfg *config.Config) {
 	route.Middleware(auth.Authenticate{}).Group(func(route *routing.Router) {
 		route.Get("/organizacion", organization.Index).Name("organization.index")
+		route.Get("/organizacion/sedes", branches.Index).Name("organization.branches.index")
+		route.Post("/organizacion/sedes", branches.Store).Name("organization.branches.store")
+		route.Put("/organizacion/sedes/{branch}", branches.Update).Name("organization.branches.update")
+		route.Get("/organizacion/sedes/{branch}/foto", photos.Show).Name("organization.branches.photo")
 		route.Get("/organizacion/marcas", brands.Index).Name("organization.brands.index")
 		route.Post("/organizacion/marcas", brands.Store).Name("organization.brands.store")
 		route.Put("/organizacion/marcas/{brand}", brands.Update).Name("organization.brands.update")

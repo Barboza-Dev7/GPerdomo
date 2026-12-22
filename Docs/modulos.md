@@ -1,8 +1,8 @@
 # Cómo conectar un módulo en GPerdomo
 
-[Índice](README.md) · [Convenciones](arquitectura.md) · [Agregar un recurso a un módulo existente](recetas.md)
+[Índice](README.md) · [Convenciones](convenciones.md) · [Agregar un recurso a un módulo existente](recetas.md)
 
-Usa esta guía cuando el dominio necesite su propio registro en Laravel Go. Para añadir Sedes a Organización, usa la receta de recursos. Inventario es un ejemplo de nombres, aún no está implementado.
+Usa esta guía cuando el dominio necesite su propio registro en Laravel Go. Para añadir un recurso a un módulo existente, sigue [el ejemplo de Sedes en Organización](recetas.md). Inventario es un ejemplo de nombres, aún no está implementado.
 
 Organización sirve como ejemplo. Su página está en [`/organizacion`](http://localhost:8000/organizacion) y requiere iniciar sesión. Usa el mismo `go.mod`, la misma sesión y el mismo panel que el resto de la aplicación.
 

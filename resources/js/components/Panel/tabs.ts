@@ -13,6 +13,12 @@ export const tabs = {
         icon: 'tag',
         internal: true,
     },
+    'organization/branches/Index': {
+        label: 'Sedes',
+        url: '/organizacion/sedes',
+        icon: 'pin',
+        internal: true,
+    },
     Profile: { label: 'Mi perfil', url: '/profile', icon: 'user', internal: true },
 } as const;
 

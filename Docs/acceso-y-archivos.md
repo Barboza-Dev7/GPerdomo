@@ -60,6 +60,20 @@ Empresas emplea `organizacion/empresas/logos` y Marcas `organizacion/marcas/logo
 
 El sistema de archivos y PostgreSQL no comparten una transacción. Si más adelante usas una transacción externa, revisa en qué momento queda confirmado el cambio antes de borrar el original.
 
+## Foto de sede
+
+[BranchDialog](../resources/js/pages/organization/branches/BranchDialog.tsx) y el [request](../modules/organization/requests/branches/save.go) admiten fotos de cualquier proporción. La vista previa muestra la imagen completa. Se acepta JPG, PNG o WebP de hasta 2 MB y 40 megapíxeles. Go comprueba las dimensiones antes de decodificar la imagen completa para limitar el consumo de memoria.
+
+| Acción en edición | Datos enviados | Efecto al guardar |
+| --- | --- | --- |
+| Conservar o descartar el reemplazo | Sin archivo nuevo, `remove_photo=false` | Mantiene la foto original. |
+| Seleccionar una foto válida | Archivo en `photo`, `remove_photo=false` | Guarda la nueva y solicita la limpieza de la anterior. |
+| Quitar la foto existente | Sin archivo nuevo, `remove_photo=true` | Deja `sedes.foto` en NULL y solicita la eliminación del archivo. |
+
+**Deshacer** revierte la retirada antes de enviar. Cancelar el modal deja el registro sin cambios. [El servicio de edición](../modules/organization/services/branches/update.go) usa `SavePrivate` con el directorio `organizacion/sedes/fotos` del disco local.
+
+[photos.Show](../modules/organization/handlers/photos/show.go) atiende GET `/organizacion/sedes/{branch}/foto` con sesión. Lee la ruta del registro, devuelve 404 si falta la sede o la foto y aplica `private, no-store` y `nosniff`. El listado omite `photo_url` cuando no hay foto. La ruta interna nunca se incluye en la fila.
+
 ## Cómo incorporar PDF u otros adjuntos
 
 `SavePrivate` coordina un archivo por operación y no define formatos. Para otro tipo de archivo, crea reglas específicas de contenido y tamaño, elige el directorio en el servicio y define el acceso de lectura. Prepara un control de selección adecuado al formato. Para múltiples adjuntos define sus registros, su relación y qué hacer ante un fallo parcial. La regla de logos y la previsualización de imágenes son específicas de imágenes.

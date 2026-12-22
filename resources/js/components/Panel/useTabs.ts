@@ -37,7 +37,15 @@ export function useTabs(active: Tab, panelKey: string) {
     }
 
     function visit(id: Tab, closing?: Tab) {
-        if (pending || id === active) return;
+        if (id !== active) load(id, closing);
+    }
+
+    function retry(id: Tab) {
+        load(id);
+    }
+
+    function load(id: Tab, closing?: Tab) {
+        if (pending) return;
         setPending(id);
         setFailed(null);
         function fail() {
@@ -48,7 +56,7 @@ export function useTabs(active: Tab, panelKey: string) {
             tabs[id].url,
             {},
             {
-                replace: !!closing,
+                replace: !!closing || id === active,
                 preserveScroll: true,
                 onNetworkError: fail,
                 onHttpException: fail,
@@ -72,7 +80,7 @@ export function useTabs(active: Tab, panelKey: string) {
         }
     }
 
-    return { active, open, pending, failed, visit, close };
+    return { active, open, pending, failed, visit, retry, close };
 }
 
 export type TabControls = ReturnType<typeof useTabs>;

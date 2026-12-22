@@ -17,6 +17,10 @@ Todas las rutas se definen en [routes/web.go del módulo](../modules/organizatio
 | POST `/organizacion/marcas` | `organization.brands.store` | `brands.Store` |
 | PUT `/organizacion/marcas/{brand}` | `organization.brands.update` | `brands.Update` |
 | GET `/organizacion/marcas/{brand}/logo` | `organization.brands.logo` | `logos.ShowBrand` |
+| GET `/organizacion/sedes` | `organization.branches.index` | `branches.Index` |
+| POST `/organizacion/sedes` | `organization.branches.store` | `branches.Store` |
+| PUT `/organizacion/sedes/{branch}` | `organization.branches.update` | `branches.Update` |
+| GET `/organizacion/sedes/{branch}/foto` | `organization.branches.photo` | `photos.Show` |
 
 Las pantallas de alta y edición usan un modal sobre el listado. La fila contiene los datos editables. No se necesita una ruta GET adicional para abrir estos dos formularios.
 
@@ -34,8 +38,15 @@ Las pantallas de alta y edición usan un modal sobre el listado. La fila contien
 | Archivo entrante | `logo` | `Save.Logo` de tipo `*web.Upload` | `logo` guarda solo una ruta relativa opcional |
 | Quitar archivo | `remove_logo` | `Save.RemoveLogo` | Instrucción de edición, sin columna |
 | Imagen para lectura | `logo_url` | Prop generada en el handler | URL autenticada, sin columna |
+| Empresa de la sede | `company_id` | `Branch.CompanyID` | `sedes.empresa_id`, referencia a `empresas.id` |
+| Nombre y dirección | `name`, `address` | `Branch.Name`, `Branch.Address` | `sedes.nombre` (150), `sedes.direccion` (255) |
+| Ubicación | `department`, `city` | `Branch.Department`, `Branch.City` | `sedes.departamento`, `sedes.ciudad` (100 cada una) |
+| Teléfono | `phone` | `Branch.Phone` | `sedes.telefono`, texto opcional de hasta 30 caracteres |
+| Foto de sede | `photo` | `Save.Photo` recibe el archivo, `Branch.Photo` guarda la ruta | `sedes.foto`, admite NULL |
+| Quitar foto | `remove_photo` | `Save.RemovePhoto` | Instrucción de edición, sin columna |
+| Vista previa de la foto | `photo_url` | `branchRow.PhotoURL` | URL autenticada opcional, sin columna |
 
-Los dos modelos tienen `created_at` y `updated_at`. `*string` permite representar NULL. `Active` usa un puntero y el tag `db:"activa,default"` para distinguir la omisión de un `false` explícito. Los servicios de actualización conservan el estado si el puntero es nulo.
+Los tres modelos tienen `created_at` y `updated_at`. `*string` permite representar NULL. `Active` usa un puntero y el tag `db:"activa,default"` para distinguir la omisión de un `false` explícito. Los servicios de actualización conservan el estado si el puntero es nulo.
 
 Los [modelos](../modules/organization/models/) definen `TableName()` y tags de columna. Los nombres de `db.Values`, `OrderBy` y las aserciones de base de datos corresponden a las **columnas físicas**. Los campos de `useForm` y los mensajes por campo corresponden al **JSON**. Conserva el NIT como texto para no perder ceros iniciales.
 
@@ -44,7 +55,13 @@ Los [modelos](../modules/organization/models/) definen `TableName()` y tags de c
 1. [Index de Empresas](../modules/organization/handlers/companies/index.go) ordena por `razon_social`. [Index de Marcas](../modules/organization/handlers/brands/index.go) ordena por `nombre`.
 2. Ambos construyen una lista explícita de props. Al inicializarla vacía, React recibe `[]` cuando todavía no hay registros. Incluye solo los campos que necesita la vista.
 3. Si hay logo, genera `logo_url`. Si existe fecha de actualización, se añade una versión a la URL para renovar la imagen.
-4. `inertia.Render` envía `companies` o `brands` a su `Index.tsx`. El [panel de Organización](../modules/organization/handlers/organization/index.go) consulta por separado `totalCompanies` y `totalBrands`. Estos totales incluyen registros inactivos.
+4. `inertia.Render` envía `companies` o `brands` a su `Index.tsx`. El [panel de Organización](../modules/organization/handlers/organization/index.go) consulta por separado `totalCompanies`, `totalBrands` y `totalBranches`. Estos totales incluyen registros inactivos.
+
+### Sedes y empresas
+
+El [listado de Sedes](../modules/organization/handlers/branches/index.go) entrega dos arreglos. `branches` contiene las filas ordenadas por nombre. `companies` contiene las opciones `{ id, name }` de todas las empresas. El nombre comercial tiene prioridad y, si es nulo, se usa la razón social. Con cero registros el contrato sigue siendo `[]` para cada colección vacía.
+
+La [migración](../modules/organization/database/migrations/2026_12_21_235500_create_branches_table.go) indexa `empresa_id` y restringe la eliminación de una empresa con sedes. El [listado de Empresas](../modules/organization/handlers/companies/index.go) agrupa las sedes por empresa en `branch_count`, incluidas las inactivas. Al cambiar de empresa, comprueba los dos conteos al volver a consultar la vista.
 
 ## Cómo se hace una escritura
 
@@ -53,15 +70,25 @@ Sigue [Store](../modules/organization/handlers/companies/store.go), [Update](../
 1. En edición recupera el modelo mediante `model.FromRoute[models.Company](r)`. El parámetro `{company}` corresponde al modelo. Propaga el error con `web.Fail(err)`.
 2. Declara `var form requests.Save` y ejecuta `form.Validate`. El request usa `r.ValidateInto` sobre una estructura de entrada propia y reglas por campo. El ID procede de la URL.
 3. Invoca `Create` o `Update` con el contexto y los datos validados. El servicio selecciona explícitamente los campos que persiste. Para archivos, sigue [SavePrivate](acceso-y-archivos.md).
-4. `saveResponse` traduce la violación de unicidad al campo correspondiente mediante `web.Invalid`. Otros errores pasan a `web.Fail`. En éxito, `web.RedirectRoute` vuelve al listado.
+4. En Empresas y Marcas, `saveResponse` traduce la violación de unicidad al campo correspondiente mediante `web.Invalid`. Otros errores pasan a `web.Fail`. En éxito, `web.RedirectRoute` vuelve al listado.
 5. React conserva el modal cuando hay errores de validación y lo cierra en `onSuccess`. Evita cerrar el modal antes de recibir la respuesta.
+
+### Crear y editar una sede
+
+1. [Store](../modules/organization/handlers/branches/store.go) y [Update](../modules/organization/handlers/branches/update.go) comparten `validate`. En edición, `model.FromRoute[models.Branch]` obtiene la sede por `{branch}`. Una sede inexistente devuelve 404.
+2. [Save.Validate](../modules/organization/requests/branches/save.go) comprueba que la empresa exista, exige nombre, dirección, departamento y ciudad, y convierte nombre y dirección a mayúsculas. [HasCity](../resources/data/locations.go) verifica los nombres exactos del catálogo. Una pareja inválida devuelve un error en `city`.
+3. [Create](../modules/organization/services/branches/create.go) o [Update](../modules/organization/services/branches/update.go) persisten el registro y coordinan la [foto privada](acceso-y-archivos.md#foto-de-sede). La edición admite PUT JSON o multipart si se adjunta una foto. Al terminar se redirige a `organization.branches.index`.
+
+### Formato al crear y editar
+
+Los diálogos y los requests convierten a mayúsculas la razón social, el nombre comercial y el nombre de marca. En la descripción de marca se convierte únicamente la primera letra a mayúscula y se conserva la escritura del resto. Se añade un único punto final al salir del campo y al guardar. Una descripción vacía sigue siendo opcional. Los registros anteriores adoptan el formato al volver a guardarlos.
 
 ### Dos casos distintos de unicidad
 
 - **Empresas.** `Save.Validate(r, nil)` al crear y `Save.Validate(r, &company)` al editar. La regla `model.Unique` excluye el registro actual. PostgreSQL mantiene la restricción final del NIT.
 - **Marcas.** [Save.Validate(r)](../modules/organization/requests/brands/save.go) valida nombre e imagen. [normalizedName](../modules/organization/services/brands/create.go) compacta los espacios en creación y edición. El índice único sobre `lower(nombre)` impide duplicados por diferencias de mayúsculas. El handler devuelve el error en `name`.
 
-Si añades otra restricción única, revisa `saveResponse`. Hoy cada recurso asigna toda violación de unicidad a un único campo. Prueba cada restricción nueva con su mensaje correcto.
+Si añades otra restricción única, revisa `saveResponse`. Empresas y Marcas asignan toda violación de unicidad a un único campo. Prueba cada restricción nueva con su mensaje correcto.
 
 ## Migraciones y modelos
 

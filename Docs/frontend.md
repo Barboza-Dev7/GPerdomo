@@ -10,6 +10,14 @@
 4. [tabs.ts](../resources/js/components/Panel/tabs.ts) asocia `component` con etiqueta, URL e icono. El título usa esta entrada. Cada página del panel necesita su clave exacta.
 5. [Workspace](../resources/js/components/Panel/Workspace.tsx) conserva el último componente de las pestañas abiertas y oculta los inactivos. Al cerrar una pestaña se desmonta su contenido.
 
+### Errores de renderizado por pestaña
+
+Cada pestaña tiene su propio [ErrorBoundary](../resources/js/components/UI/ErrorBoundary.tsx). Si React falla al mostrar una vista, solo se desmonta el contenido afectado. Los cambios locales de esa vista pueden perderse. Las demás pestañas conservan su estado.
+
+**Reintentar** usa [useTabs](../resources/js/components/Panel/useTabs.ts) para solicitar la ruta de la pestaña a Inertia. El límite de errores se restablece cuando llega un nuevo elemento de página. Las vistas nuevas dentro de Workspace heredan esta protección. Los errores de red y HTTP siguen en el flujo de navegación y los de validación corresponden al formulario.
+
+Ejecuta `npm run test:frontend` para verificar el aislamiento, el reintento y la conservación de un borrador en otra pestaña.
+
 Usa `Link` de Inertia para navegar dentro de la aplicación. Una URL para una imagen privada se usa como `src` de `img`. El formulario usa `useForm` y la URL del recurso registrada en `tabs`.
 
 ## Qué componente tocar
@@ -51,6 +59,7 @@ Los ejemplos completos son [CompanyDialog](../resources/js/pages/organization/co
 | [TextField](../resources/js/components/Forms/TextField.tsx) | Exportación predeterminada para texto. `TextArea`, `FieldLabel` y `FieldError` son exportaciones con nombre del mismo archivo. Pasa `label`, `name`, `value`, `onChange` y `error`. |
 | [Switch](../resources/js/components/Forms/Switch.tsx) | Usa `checked` booleano. `onChange` recibe el valor booleano. |
 | [LogoUpload](../resources/js/components/Forms/LogoUpload.tsx) | Recibe `current`, `file`, `remove` y `error`. `onChange(file, remove)` actualiza los dos campos juntos. |
+| [LocationSelect](../resources/js/components/Forms/LocationSelect.tsx) | Recibe `department`, `city`, `errors` y `onChange`. Al cambiar de departamento limpia la ciudad. |
 | [FormActions](../resources/js/components/Forms/FormActions.tsx) | Recibe `formId`, `onCancel`, `processing` y `submitLabel`. El ID enlaza el botón del pie con el formulario interior. |
 
 **Patrón del diálogo.** La página mantiene el registro seleccionado y una clave de apertura. Cambiar la clave crea un formulario nuevo incluso al elegir dos veces la misma fila. El diálogo inicializa `useForm` con los datos actuales o valores vacíos. Usa `?? true` para preservar un estado inactivo. Abre el elemento nativo mediante `ref.current?.showModal()` al montar.
@@ -62,16 +71,36 @@ Los ejemplos completos son [CompanyDialog](../resources/js/pages/organization/co
     value={data.name}
     required
     maxLength={100}
-    onChange={(event) => setData('name', event.target.value)}
+    onChange={(event) => setData('name', event.target.value.toUpperCase())}
     error={errors.name}
 />
 ```
 
 El formulario previene el envío HTML, comprueba `processing` y usa `post` o `put`. Mantén `preserveScroll: true`. Cierra en `onSuccess` y muestra el aviso con `recentlySuccessful`. Los errores corresponden a las claves de entrada. Un archivo nuevo se pasa como `File`, la URL anterior se utiliza solo para previsualizar.
 
+### Formulario de Sedes
+
+[El listado](../resources/js/pages/organization/branches/Index.tsx) abre [BranchDialog](../resources/js/pages/organization/branches/BranchDialog.tsx) con `companies` y, al editar, la fila `branch`. La carga diferida del diálogo incluye el catálogo local. Al crear se usa POST y al editar PUT a la URL del listado seguida de `/ID`. El formulario muestra la foto existente mediante `photo_url`. Consulta [cómo descartar o quitar una foto](acceso-y-archivos.md#foto-de-sede).
+
+Para reutilizar los desplegables, inicializa `department` y `city` con los nombres guardados o con cadenas vacías. Actualiza ambos campos en una sola operación.
+
+```tsx
+<LocationSelect
+    department={data.department}
+    city={data.city}
+    errors={errors}
+    onChange={(department, city) => {
+        clearErrors('department', 'city');
+        setData({ ...data, department, city });
+    }}
+/>
+```
+
+El buscador ignora tildes y mayúsculas. El texto escrito filtra la lista. Selecciona con el ratón o con las flechas y Enter. Esc cierra la lista. La ciudad se habilita al elegir el departamento. El formulario envía los nombres del [catálogo compartido](arquitectura.md#ubicaciones-y-fotos-de-sedes).
+
 ### Tables
 
-[Empresas](../resources/js/pages/organization/companies/Index.tsx) muestra una tabla con acciones rápidas. [Marcas](../resources/js/pages/organization/brands/Index.tsx) muestra una tabla de ancho completo con filtros.
+[Empresas](../resources/js/pages/organization/companies/Index.tsx), [Marcas](../resources/js/pages/organization/brands/Index.tsx) y [Sedes](../resources/js/pages/organization/branches/Index.tsx) muestran tablas de ancho completo. En Empresas, el botón «Nueva empresa» está en la barra de la tabla.
 
 1. [TableContainer](../resources/js/components/Tables/TableContainer.tsx) recibe `label`, `toolbar`, `header`, `footer` y opcionalmente `fixed`. Ya crea `table`, `thead`, la fila del encabezado y `tbody`. Pasa celdas `th` como encabezado y filas `tr` como contenido. Cada fila usa el ID estable como clave.
 2. [TableToolbar](../resources/js/components/Tables/TableToolbar.tsx) recibe `resource`, `onCreate` y opcionalmente `filters`. Sin filtros muestra la búsqueda y el estado deshabilitados. Marcas proporciona `input`, `status`, `onStatus` y `onSearch`. La página filtra el arreglo y decide cuándo reiniciar la búsqueda.

@@ -4,7 +4,7 @@ import PageHeader from '../../components/UI/PageHeader';
 import { tabs } from '../../components/Panel/tabs';
 import AppLayout from '../../layouts/AppLayout';
 
-const sectionsFor = (totalCompanies: number, totalBrands: number) =>
+const sectionsFor = (totalCompanies: number, totalBrands: number, totalBranches: number) =>
     [
         {
             title: 'Empresas',
@@ -20,7 +20,13 @@ const sectionsFor = (totalCompanies: number, totalBrands: number) =>
             count: totalBrands,
             href: tabs['organization/brands/Index'].url,
         },
-        { title: 'Sedes', description: 'Establecimientos y ubicaciones', icon: 'pin', count: 3 },
+        {
+            title: 'Sedes',
+            description: 'Establecimientos y ubicaciones',
+            icon: 'pin',
+            count: totalBranches,
+            href: tabs['organization/branches/Index'].url,
+        },
         { title: 'Áreas y departamentos', description: 'Divisiones empresariales', icon: 'layers' },
         { title: 'Cargos', description: 'Catálogo de cargos laborales', icon: 'briefcase' },
         { title: 'Puestos', description: 'Plazas y dependencias jerárquicas', icon: 'hierarchy' },
@@ -43,8 +49,16 @@ function SectionTitle({ section }: { section: ReturnType<typeof sectionsFor>[num
     );
 }
 
-export default function Index({ totalCompanies, totalBrands }: { totalCompanies: number; totalBrands: number }) {
-    const sections = sectionsFor(totalCompanies, totalBrands);
+export default function Index({
+    totalCompanies,
+    totalBrands,
+    totalBranches,
+}: {
+    totalCompanies: number;
+    totalBrands: number;
+    totalBranches: number;
+}) {
+    const sections = sectionsFor(totalCompanies, totalBrands, totalBranches);
     return (
         <div className="text-[clamp(0.875rem,min(1.04vw,1.8dvh),1.25rem)] text-navy">
             <PageHeader title="Organización" subtitle="Administra la estructura empresarial de Grupo Perdomo." />

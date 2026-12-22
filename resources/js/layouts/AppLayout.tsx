@@ -47,13 +47,13 @@ function Panel({ children, active, userName, panelKey }: Props & { active: Tab; 
                         <button
                             type="button"
                             className="cursor-pointer underline"
-                            onClick={() => controls.failed && controls.visit(controls.failed)}
+                            onClick={() => controls.failed && controls.retry(controls.failed)}
                         >
                             Reintentar
                         </button>
                     </p>
                 )}
-                <Workspace active={active} open={controls.open}>
+                <Workspace retry={controls.retry} pending={controls.pending} active={active} open={controls.open}>
                     {children}
                 </Workspace>
             </div>

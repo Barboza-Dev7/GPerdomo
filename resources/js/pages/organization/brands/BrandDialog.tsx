@@ -8,12 +8,21 @@ import { tabs } from '../../../components/Panel/tabs';
 import SideModal from '../../../components/UI/SideModal';
 import type { Brand } from './types';
 
+function capitalizeFirstLetter(value: string) {
+    return value.replace(/\p{L}/u, (letter) => letter.toUpperCase());
+}
+
+function formatDescription(value: string) {
+    const text = value.trim().replace(/[.\s]+$/u, '');
+    return text ? capitalizeFirstLetter(text) + '.' : '';
+}
+
 export default function BrandDialog({ brand, onCreated }: { brand?: Brand; onCreated: () => void }) {
     const ref = useRef<HTMLDialogElement>(null);
     const formId = useId();
     const { data, setData, post, put, errors, processing, recentlySuccessful, clearErrors } = useForm({
-        name: brand?.name ?? '',
-        description: brand?.description ?? '',
+        name: brand?.name.toUpperCase() ?? '',
+        description: formatDescription(brand?.description ?? ''),
         active: brand?.active ?? true,
         remove_logo: false,
         logo: null as File | null,
@@ -70,7 +79,7 @@ export default function BrandDialog({ brand, onCreated }: { brand?: Brand; onCre
                         required
                         maxLength={100}
                         placeholder="Nombre de la marca"
-                        onChange={(e) => setData('name', e.target.value)}
+                        onChange={(e) => setData('name', e.target.value.toUpperCase())}
                         error={errors.name}
                     />
                     <TextArea
@@ -79,7 +88,8 @@ export default function BrandDialog({ brand, onCreated }: { brand?: Brand; onCre
                         name="description"
                         value={data.description}
                         placeholder="Descripción de la marca"
-                        onChange={(e) => setData('description', e.target.value)}
+                        onChange={(e) => setData('description', capitalizeFirstLetter(e.target.value))}
+                        onBlur={(e) => setData('description', formatDescription(e.target.value))}
                         error={errors.description}
                     />
                     <LogoUpload

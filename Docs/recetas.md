@@ -4,7 +4,7 @@
 
 ## Añadir un recurso dentro de Organización
 
-Ejemplo de trabajo para **Sedes**. Los nombres y fragmentos siguientes son ilustrativos. La pantalla y la tabla de Sedes aún no están implementadas. Para ver un recurso funcionando, abre [Marcas](../resources/js/pages/organization/brands/Index.tsx).
+Usa **Sedes** como referencia para añadir un recurso al módulo existente. El listado, la creación y la edición están implementados. Sustituye los identificadores de Sedes por los del nuevo recurso. Para filtros locales consulta [Marcas](../resources/js/pages/organization/brands/Index.tsx).
 
 ### 1. Acordar el contrato
 
@@ -21,66 +21,24 @@ Ejemplo de trabajo para **Sedes**. Los nombres y fragmentos siguientes son ilust
 
 Antes de definir columnas decide qué datos son obligatorios, si hay unicidad global o por empresa, qué relaciones existen y quién puede acceder. Revisa si ya existe una tarjeta de ejemplo. Evita duplicarla.
 
-### 2. Abrir una primera pantalla
+### 2. Conectar la pantalla al panel
 
-Crea `modules/organization/handlers/branches/index.go`. Esta versión mínima sirve para verificar la navegación antes de definir la base de datos.
+1. Crea el handler `Index` en el paquete del recurso. El [ejemplo de Sedes](../modules/organization/handlers/branches/index.go) devuelve `organization/branches/Index` y dos listas, `companies` y `branches`. Define qué recibe la vista antes de escribir la tabla.
+2. Registra el GET en el grupo autenticado de [routes/web.go](../modules/organization/routes/web.go). Usa el mismo parámetro de ruta para el PUT y la lectura de archivos. En Sedes es `{branch}`.
+3. Crea la [página](../resources/js/pages/organization/branches/Index.tsx) con `Index.layout = [AppLayout]`. Registra en [tabs.ts](../resources/js/components/Panel/tabs.ts) exactamente la clave que devuelve Inertia. Usa `internal: true` si se abre desde otra vista.
+4. Añade el enlace desde [Organización](../resources/js/pages/organization/Index.tsx) mediante `tabs['organization/branches/Index'].url`. Verifica la URL directa, la navegación por pestaña y el [contrato del listado vacío](../tests/feature/organization/branches/index_test.go).
 
-```go
-package branches
-
-import (
-    "go.laravel.com/inertia"
-    "go.laravel.com/web"
-)
-
-func Index(r *web.Request) *web.Response {
-    return inertia.Render("organization/branches/Index")
-}
-```
-
-Importa `app/modules/organization/handlers/branches` en [routes/web.go](../modules/organization/routes/web.go) y añade la línea dentro del grupo autenticado existente.
-
-```go
-route.Get("/organizacion/sedes", branches.Index).Name("organization.branches.index")
-```
-
-El módulo ya está registrado. Esta operación no requiere otro `organization.New()` en bootstrap.
-
-En `resources/js/pages/organization/branches/Index.tsx` escribe la primera vista.
-
-```tsx
-import PageHeader from '../../../components/UI/PageHeader';
-import AppLayout from '../../../layouts/AppLayout';
-
-export default function Index() {
-    return <PageHeader title="Sedes" subtitle="Establecimientos y ubicaciones" />;
-}
-
-Index.layout = [AppLayout];
-```
-
-Agrega la entrada dentro de [tabs](../resources/js/components/Panel/tabs.ts).
-
-```ts
-'organization/branches/Index': {
-    label: 'Sedes',
-    url: '/organizacion/sedes',
-    icon: 'pin',
-    internal: true,
-},
-```
-
-En [la página de Organización](../resources/js/pages/organization/Index.tsx), localiza la sección Sedes y añade `href: tabs['organization/branches/Index'].url`. `SectionTitle` ya crea el enlace cuando hay `href`. Prueba el acceso como visitante y con sesión iniciada siguiendo [index_test.go](../tests/feature/organization/brands/index_test.go).
+El [límite de errores](frontend.md#errores-de-renderizado-por-pestaña) protege el panel si falla una vista. Mantén las pruebas de las props requeridas para detectar el problema en el servidor.
 
 ### 3. Conectar datos y escrituras
 
 1. **Persistencia.** Crea la migración en `modules/organization/database/migrations/` y agrégala a [All](../modules/organization/database/migrations/migrations.go). Define el modelo singular en `models/branch.go`. Comprueba sus nombres físicos y tipos. Revisa [los comandos de migración](pruebas.md).
-2. **Listado.** Cambia `Index` para ordenar los registros y enviar `branches`. Entrega una lista vacía cuando no haya datos. Define `types.ts` en la carpeta de la página e impórtalo desde la tabla y el diálogo.
+2. **Listado.** Cambia `Index` para ordenar los registros y enviar los registros y las opciones que requiere el formulario. Entrega una lista vacía cuando no haya datos. Define `types.ts` en la carpeta de la página e impórtalo desde la tabla y el diálogo.
 3. **Contador.** Si la tarjeta muestra un total, obtén el valor desde [el handler principal](../modules/organization/handlers/organization/index.go), pásalo como prop y sustituye el número fijo en `sectionsFor`. Define si cuenta todos o solo los activos.
 4. **Entrada.** Implementa `requests/branches/save.go`. Valida en Go incluso si el formulario ya tiene restricciones HTML. Si hay logos, reutiliza [requests.Logo](../modules/organization/requests/logo.go).
 5. **Servicios.** Añade `services/branches/create.go` y `update.go`. Asigna los campos aceptados de forma explícita. Cuando corresponda, usa [SavePrivate](acceso-y-archivos.md).
 6. **HTTP.** Añade `handlers/branches/store.go` y `update.go`. Registra POST y PUT al disponer de sus handlers. En edición, carga el modelo de la ruta y valida el acceso antes de escribir. Devuelve los errores en la clave del formulario y redirige al listado al guardar.
-7. **Interfaz.** Usa `TableContainer` y `TableToolbar` en `Index.tsx`. Abre `BranchDialog.tsx` desde crear y editar. Toma [BrandDialog](../resources/js/pages/organization/brands/BrandDialog.tsx) como ejemplo de `SideModal` y `useForm`. Incluye solo los controles necesarios.
+7. **Interfaz.** Usa `TableContainer` y `TableToolbar` en `Index.tsx`. Abre `BranchDialog.tsx` desde crear y editar. Toma [BranchDialog](../resources/js/pages/organization/branches/BranchDialog.tsx) como ejemplo de `SideModal` y `useForm`. Incluye solo los controles necesarios.
 8. **Pruebas.** Verifica creación, edición, valores nulos, permisos, errores y conservación de datos ante fallos. Comprueba el listado vacío, el registro nuevo y los indicadores tras volver a la pestaña del módulo.
 
 ## Agregar un campo a un recurso existente

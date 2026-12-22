@@ -12,8 +12,8 @@ export default function CompanyDialog({ company }: { company?: Company }) {
     const ref = useRef<HTMLDialogElement>(null);
     const formId = useId();
     const { data, setData, post, put, errors, processing, recentlySuccessful, clearErrors } = useForm({
-        legal_name: company?.legal_name ?? '',
-        trade_name: company?.trade_name ?? '',
+        legal_name: company?.legal_name.toUpperCase() ?? '',
+        trade_name: company?.trade_name?.toUpperCase() ?? '',
         nit: company?.nit ?? '',
         active: company?.active ?? true,
         remove_logo: false,
@@ -64,7 +64,7 @@ export default function CompanyDialog({ company }: { company?: Company }) {
                         required
                         maxLength={200}
                         placeholder="Nombre legal de la empresa"
-                        onChange={(e) => setData('legal_name', e.target.value)}
+                        onChange={(e) => setData('legal_name', e.target.value.toUpperCase())}
                         error={errors.legal_name}
                     />
                     <TextField
@@ -83,7 +83,7 @@ export default function CompanyDialog({ company }: { company?: Company }) {
                         value={data.trade_name}
                         maxLength={150}
                         placeholder="Nombre con el que opera"
-                        onChange={(e) => setData('trade_name', e.target.value)}
+                        onChange={(e) => setData('trade_name', e.target.value.toUpperCase())}
                         error={errors.trade_name}
                     />
                     <LogoUpload

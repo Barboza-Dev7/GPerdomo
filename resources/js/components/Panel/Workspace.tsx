@@ -1,13 +1,19 @@
 import { cloneElement, type ReactElement, useState } from 'react';
-import type { Tab } from './tabs';
+import ErrorBoundary from '../UI/ErrorBoundary';
+import { tabs, type Tab } from './tabs';
 
-interface Props {
+interface RetryProps {
+    retry: (id: Tab) => void;
+    pending: Tab | null;
+}
+
+interface Props extends RetryProps {
     active: Tab;
     open: Tab[];
     children: ReactElement;
 }
 
-function Panel({ id, page }: { id: Tab; page?: ReactElement }) {
+function Panel({ id, page, retry, pending }: RetryProps & { id: Tab; page?: ReactElement }) {
     // Retain the last Inertia page while inactive. Its stable key keeps local React state intact.
     const [previous, setPrevious] = useState(page);
     if (page && page !== previous) setPrevious(page);
@@ -22,16 +28,20 @@ function Panel({ id, page }: { id: Tab; page?: ReactElement }) {
             tabIndex={0}
             className="h-full overflow-auto p-[var(--workspace-padding)] focus-visible:-outline-offset-2"
         >
-            {content && cloneElement(content, { key: id })}
+            {content && (
+                <ErrorBoundary title={tabs[id].label} resetKey={content} pending={!!pending} onRetry={() => retry(id)}>
+                    {cloneElement(content, { key: id })}
+                </ErrorBoundary>
+            )}
         </section>
     );
 }
 
-export default function Workspace({ active, open, children }: Props) {
+export default function Workspace({ active, open, children, retry, pending }: Props) {
     return (
         <main className="min-h-0 flex-1 bg-background">
             {open.map((id) => (
-                <Panel key={id} id={id} page={id === active ? children : undefined} />
+                <Panel retry={retry} pending={pending} key={id} id={id} page={id === active ? children : undefined} />
             ))}
         </main>
     );

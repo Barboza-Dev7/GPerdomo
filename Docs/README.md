@@ -7,6 +7,7 @@ Busca la tarea con **Ctrl + F**. Los enlaces apuntan a los archivos del reposito
 | Quiero… | Abrir |
 | --- | --- |
 | Entender el arranque, las capas, las convenciones y los límites actuales | [Arquitectura](arquitectura.md) |
+| Consultar nombres, idioma, componentes y criterios de desarrollo | [Convenciones](convenciones.md) |
 | Conectar otro módulo, por ejemplo Inventario | [Crear un módulo](modulos.md) |
 | Agregar un recurso dentro de Organización o un campo a uno existente | [Recetas de implementación](recetas.md) |
 | Entender las rutas, los handlers, requests, servicios y tablas | [Backend y contratos](backend.md) |
@@ -28,20 +29,21 @@ Busca la tarea con **Ctrl + F**. Los enlaces apuntan a los archivos del reposito
 | Layout, tamaños, paleta, fondos y marca GP | [AppLayout](../resources/js/layouts/AppLayout.tsx) · [panel.css](../resources/css/panel.css) · [app.css](../resources/css/app.css) · [Logo](../resources/js/components/Logo.tsx) |
 | Menú lateral, encabezado, buscador, menú del administrador | [Sidebar](../resources/js/components/Panel/Sidebar.tsx) · [Header](../resources/js/components/Panel/Header.tsx) · [ModuleSearch](../resources/js/components/Panel/ModuleSearch.tsx) · [AccountMenu](../resources/js/components/Panel/AccountMenu.tsx) |
 | Registrar pantalla, abrir o cerrar pestañas, conservar estado | [tabs.ts](../resources/js/components/Panel/tabs.ts) · [useTabs](../resources/js/components/Panel/useTabs.ts) · [TabBar](../resources/js/components/Panel/TabBar.tsx) · [Workspace](../resources/js/components/Panel/Workspace.tsx) |
+| Pestaña en blanco, error de renderizado o reintento | [ErrorBoundary](../resources/js/components/UI/ErrorBoundary.tsx) · [Prueba de aislamiento](../tests/frontend/Workspace.test.tsx) · [Diagnóstico](pruebas.md#diagnóstico-por-síntoma) |
 
 ### Organización
 
-| Operación | Empresas | Marcas |
-| --- | --- | --- |
-| Tabla y columnas | [Migración](../modules/organization/database/migrations/2026_12_21_160713_create_companies_table.go) | [Migración](../modules/organization/database/migrations/2026_12_21_172242_create_brands_table.go) |
-| Modelo y nombres de columnas | [Company](../modules/organization/models/company.go) | [Brand](../modules/organization/models/brand.go) |
-| Consultar, ordenar y enviar datos | [Index](../modules/organization/handlers/companies/index.go) | [Index](../modules/organization/handlers/brands/index.go) |
-| Validar datos | [Save](../modules/organization/requests/companies/save.go) | [Save](../modules/organization/requests/brands/save.go) |
-| Crear | [Store](../modules/organization/handlers/companies/store.go) → [Create](../modules/organization/services/companies/create.go) | [Store](../modules/organization/handlers/brands/store.go) → [Create](../modules/organization/services/brands/create.go) |
-| Editar | [Update HTTP](../modules/organization/handlers/companies/update.go) → [Servicio](../modules/organization/services/companies/update.go) | [Update HTTP](../modules/organization/handlers/brands/update.go) → [Servicio](../modules/organization/services/brands/update.go) |
-| Listado, columnas, filtros e indicadores | [Index.tsx](../resources/js/pages/organization/companies/Index.tsx) | [Index.tsx](../resources/js/pages/organization/brands/Index.tsx) |
-| Formulario y tipos | [CompanyDialog](../resources/js/pages/organization/companies/CompanyDialog.tsx) · [types.ts](../resources/js/pages/organization/companies/types.ts) | [BrandDialog](../resources/js/pages/organization/brands/BrandDialog.tsx) · [types.ts](../resources/js/pages/organization/brands/types.ts) |
-| Pruebas | [companies](../tests/feature/organization/companies/) | [brands](../tests/feature/organization/brands/) |
+| Operación | Empresas | Marcas | Sedes |
+| --- | --- | --- | --- |
+| Tabla y columnas | [Migración](../modules/organization/database/migrations/2026_12_21_160713_create_companies_table.go) | [Migración](../modules/organization/database/migrations/2026_12_21_172242_create_brands_table.go) | [Migración](../modules/organization/database/migrations/2026_12_21_235500_create_branches_table.go) |
+| Modelo y nombres de columnas | [Company](../modules/organization/models/company.go) | [Brand](../modules/organization/models/brand.go) | [Branch](../modules/organization/models/brand.go) |
+| Consultar, ordenar y enviar datos | [Index](../modules/organization/handlers/companies/index.go) | [Index](../modules/organization/handlers/brands/index.go) | [Index](../modules/organization/handlers/branches/index.go) |
+| Validar datos | [Save](../modules/organization/requests/companies/save.go) | [Save](../modules/organization/requests/brands/save.go) | [Save](../modules/organization/requests/branches/save.go) |
+| Crear | [Store](../modules/organization/handlers/companies/store.go) → [Create](../modules/organization/services/companies/create.go) | [Store](../modules/organization/handlers/brands/store.go) → [Create](../modules/organization/services/brands/create.go) | [Store](../modules/organization/handlers/branches/store.go) → [Create](../modules/organization/services/branches/create.go) |
+| Editar | [Update HTTP](../modules/organization/handlers/companies/update.go) → [Servicio](../modules/organization/services/companies/update.go) | [Update HTTP](../modules/organization/handlers/brands/update.go) → [Servicio](../modules/organization/services/brands/update.go) | [Update HTTP](../modules/organization/handlers/branches/update.go) → [Servicio](../modules/organization/services/branches/update.go) |
+| Listado, columnas, filtros e indicadores | [Index.tsx](../resources/js/pages/organization/companies/Index.tsx) | [Index.tsx](../resources/js/pages/organization/brands/Index.tsx) | [Index.tsx](../resources/js/pages/organization/branches/Index.tsx) |
+| Formulario y tipos | [CompanyDialog](../resources/js/pages/organization/companies/CompanyDialog.tsx) · [types.ts](../resources/js/pages/organization/companies/types.ts) | [BrandDialog](../resources/js/pages/organization/brands/BrandDialog.tsx) · [types.ts](../resources/js/pages/organization/brands/types.ts) | [BranchDialog](../resources/js/pages/organization/branches/BranchDialog.tsx) · [types.ts](../resources/js/pages/organization/branches/types.ts) |
+| Pruebas | [companies](../tests/feature/organization/companies/) | [brands](../tests/feature/organization/brands/) | [branches](../tests/feature/organization/branches/) |
 
 ### Elementos compartidos
 
@@ -52,6 +54,8 @@ Busca la tarea con **Ctrl + F**. Los enlaces apuntan a los archivos del reposito
 | Iconos, encabezados, indicadores, botones y panel lateral de edición | [Icon](../resources/js/components/UI/Icon.tsx) · [PageHeader](../resources/js/components/UI/PageHeader.tsx) · [SummaryCards](../resources/js/components/UI/SummaryCards.tsx) · [Button](../resources/js/components/UI/Button.tsx) · [SideModal](../resources/js/components/UI/SideModal.tsx) |
 | Campos, errores, interruptor y botones de formulario | [TextField y TextArea](../resources/js/components/Forms/TextField.tsx) · [Switch](../resources/js/components/Forms/Switch.tsx) · [FormActions](../resources/js/components/Forms/FormActions.tsx) |
 | Logo, vista previa, formatos, almacenamiento y lectura | [LogoUpload](../resources/js/components/Forms/LogoUpload.tsx) · [Regla](../modules/organization/requests/logo.go) · [SavePrivate](../services/files/private.go) · [Entrega](../modules/organization/handlers/logos/show.go) |
+| Departamento y ciudad de Colombia | [LocationSelect](../resources/js/components/Forms/LocationSelect.tsx) · [JSON](../resources/data/colombia.json) · [Validación Go](../resources/data/locations.go) · [Actualizar catálogo](arquitectura.md#ubicaciones-y-fotos-de-sedes) |
+| Foto de sede, validación y acceso privado | [Request](../modules/organization/requests/branches/save.go) · [Entrega](../modules/organization/handlers/photos/show.go) · [Prueba del modal](../tests/frontend/organization/branches/BranchDialog.test.tsx) |
 | Tabla, buscador, estado, editar, logo, sin resultados y pie | [TableContainer](../resources/js/components/Tables/TableContainer.tsx) · [TableToolbar](../resources/js/components/Tables/TableToolbar.tsx) · [StatusBadge](../resources/js/components/Tables/StatusBadge.tsx) · [EditButton](../resources/js/components/Tables/EditButton.tsx) · [TableLogo](../resources/js/components/Tables/TableLogo.tsx) · [EmptyState](../resources/js/components/Tables/EmptyState.tsx) · [TableFooter](../resources/js/components/Tables/TableFooter.tsx) |
 
 ## Para quien edita el proyecto, incluida una IA

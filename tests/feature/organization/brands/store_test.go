@@ -37,14 +37,14 @@ func TestBrandWithoutLogo(t *testing.T) {
 func TestBrandPrivateLogoAndDuplicateName(t *testing.T) {
 	c := tests.New(t, laraveltest.FakeDisk("local"), laraveltest.FakeDisk("public"))
 	user := c.Create(factories.User)
-	data := url.Values{"name": {"Marca  Uno"}, "active": {"0"}, "description": {"Prueba"}}
+	data := url.Values{"name": {"Marca  Uno"}, "active": {"0"}, "description": {"línea de motos GP"}}
 	logo := webtest.FakeImage("logo", "ejemplo.png", 32, 32)
 	c.ActingAs(&user).Upload(brandsURL, data, logo).AssertRedirect(brandsURL)
 	brand, err := model.Query[models.Brand]().Sole(c.Context())
 	if err != nil || brand.Logo == nil || !strings.HasPrefix(*brand.Logo, "organizacion/marcas/logos/") {
 		t.Fatalf("logo inválido: %v", err)
 	}
-	c.AssertDatabaseHas("marcas", db.Values{"nombre": "Marca Uno", "activa": false, "descripcion": "Prueba"})
+	c.AssertDatabaseHas("marcas", db.Values{"nombre": "MARCA UNO", "activa": false, "descripcion": "Línea de motos GP."})
 	path := brandsURL + "/" + strconv.FormatInt(brand.ID, 10) + "/logo"
 	if brand.UpdatedAt != nil {
 		path += "?v=" + strconv.FormatInt(brand.UpdatedAt.UnixMicro(), 10)
