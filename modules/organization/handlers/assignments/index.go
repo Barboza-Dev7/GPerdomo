@@ -17,7 +17,11 @@ func Index(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	var filters struct {Company int64 `json:"empresa"`}
-if err:=r.QueryInto(&filters);err!=nil{return web.Fail(err)}
-return inertia.Render("organization/assignments/Index", inertia.Props{"company":filters.Company,"catalog": extra, "employees": rows})
+	var filters struct {
+		Company int64 `json:"empresa"`
+	}
+	if err := r.QueryInto(&filters); err != nil {
+		return web.Fail(err)
+	}
+	return inertia.Render("organization/assignments/Index", inertia.Props{"company": filters.Company, "catalog": extra, "employees": rows})
 }

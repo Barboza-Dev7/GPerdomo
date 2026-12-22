@@ -61,7 +61,8 @@ export const tabs = {
 type StaticTab = keyof typeof tabs;
 type BranchTab = `organization/branches/Show:${number}`;
 type HistoryTab = `organization/assignments/History:${number}`;
-export type Tab = StaticTab | BranchTab | HistoryTab;
+type PositionTab = `organization/positions/Show:${number}`;
+export type Tab = PositionTab | StaticTab | BranchTab | HistoryTab;
 export const modules = (Object.keys(tabs) as StaticTab[]).filter((id) => !('internal' in tabs[id]));
 
 export function branchTab(id: number): BranchTab {
@@ -72,7 +73,19 @@ export function historyTab(id: number): HistoryTab {
     return `organization/assignments/History:${id}`;
 }
 
-export function pageTab(component: string, branch?: { id: number }, employee?: { id: number }): Tab {
+export function positionTab(id: number): PositionTab {
+    return `organization/positions/Show:${id}`;
+}
+function isPositionTab(id: string): id is PositionTab {
+    return /^organization\/positions\/Show:[1-9]\d*$/.test(id);
+}
+export function pageTab(
+    component: string,
+    branch?: { id: number },
+    employee?: { id: number },
+    detail?: { id: number },
+): Tab {
+    if (component === 'organization/positions/Show' && detail) return positionTab(detail.id);
     if (component === 'organization/assignments/History' && employee) return historyTab(employee.id);
     if (component === 'organization/branches/Show' && branch) return branchTab(branch.id);
     return component as StaticTab;
@@ -87,6 +100,14 @@ function isHistoryTab(id: string): id is HistoryTab {
 }
 
 export function tabInfo(id: Tab, labels: Record<string, string> = {}) {
+    if (isPositionTab(id)) {
+        const number = id.split(':')[1];
+        return {
+            label: labels[id] ?? 'Puesto ' + number,
+            url: tabs['organization/positions/Index'].url + '/' + number,
+            icon: 'hierarchy' as const,
+        };
+    }
     if (isHistoryTab(id)) {
         const employee = id.split(':')[1];
         return {
@@ -115,7 +136,8 @@ export function restoreTabs(saved: unknown, active: Tab): Tab[] {
               .map((id: unknown) => (typeof id === 'string' && Object.hasOwn(previousKeys, id) ? previousKeys[id] : id))
               .filter(
                   (id): id is Tab =>
-                      typeof id === 'string' && (Object.hasOwn(tabs, id) || isBranchTab(id) || isHistoryTab(id)),
+                      typeof id === 'string' &&
+                      (Object.hasOwn(tabs, id) || isBranchTab(id) || isHistoryTab(id) || isPositionTab(id)),
               )
         : [];
     return [...new Set<Tab>(['Dashboard', ...previous, active])];

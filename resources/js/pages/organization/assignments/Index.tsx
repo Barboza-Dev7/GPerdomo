@@ -16,8 +16,16 @@ function normalize(value: string) {
     return value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
 }
 
-export default function Index({ employees, catalog }: { employees: Employee[]; catalog?: Catalog }) {
-    const scope = useScope(catalog);
+export default function Index({
+    employees,
+    catalog,
+    company,
+}: {
+    company?: number;
+    employees: Employee[];
+    catalog?: Catalog;
+}) {
+    const scope = useScope(catalog, company);
     const [creating, setCreating] = useState(false);
     const [search, setSearch] = useState('');
     const [status, setStatus] = useState('');

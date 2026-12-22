@@ -28,3 +28,13 @@ export interface Catalog {
     job_titles: (Option & { area_id: number; area: string; department: string | null })[];
     branch_areas: { branch_id: number; area_id: number }[];
 }
+export interface Node {
+    id: number;
+    parent: number;
+    name: string;
+    holder: string;
+    acting: string;
+    absent: boolean;
+    supervisor: string;
+    supervisor_position: string;
+}

@@ -138,6 +138,14 @@ export default function JobTitleDialog({ areas, jobTitle }: Props) {
                         onChange={(value) => setData('active', value)}
                         error={errors.active}
                     />
+                    {jobTitle && (
+                        <section className="rounded-xl border border-border p-4">
+                            <h3 className="font-bold">Roles predeterminados</h3>
+                            <p className="mt-1 text-sm text-muted">
+                                La consulta de roles estará disponible al integrar Control de acceso.
+                            </p>
+                        </section>
+                    )}
                 </form>
             </SideModal>
         </>

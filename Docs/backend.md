@@ -10,6 +10,7 @@ Todas las rutas se definen en [routes/web.go del módulo](../modules/organizatio
 | --- | --- | --- |
 | GET `/organizacion` | `organization.index` | `organization.Index` |
 | GET `/organizacion/cargos` | `organization.jobtitles.index` | `jobtitles.Index` |
+| GET `/organizacion/puestos/{position}` | `organization.positions.show` | `positions.Show` |
 | GET `/organizacion/puestos` | `organization.positions.index` | `positions.Index` |
 | GET `/organizacion/empleados` | `organization.employees.index` | `employees.Index` |
 | GET `/organizacion/organigrama` | `organization.chart.index` | `chart.Index` |

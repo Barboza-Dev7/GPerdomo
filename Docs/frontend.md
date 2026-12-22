@@ -122,7 +122,7 @@ El buscador ignora tildes y mayúsculas. El texto escrito filtra la lista. Selec
 
 ## Empleados
 
-Las tarjetas de Organización abren [Empleados](../resources/js/pages/organization/employees/Index.tsx). El [formulario](../resources/js/pages/organization/employees/EmployeeDialog.tsx) usa PhotoUpload para recortar en 1:1 y optimizar la foto opcional a WebP de hasta 1024 × 1024 px y 2 MB. El [servidor](../modules/organization/requests/employees/save.go) comprueba el archivo y normaliza nombres y correo. La tabla muestra una foto privada o el icono de usuario. Los filtros incluyen la cobertura de todas las plazas vigentes. Historial abre la gestión laboral.
+Las tarjetas de Organización abren [Empleados](../resources/js/pages/organization/employees/Index.tsx). El [formulario](../resources/js/pages/organization/employees/EmployeeDialog.tsx) usa PhotoUpload para recortar en 1:1 y optimizar la foto opcional a WebP de hasta 1024 × 1024 px y 2 MB. El [servidor](../modules/organization/requests/employees/save.go) comprueba el archivo y normaliza nombres y correo. La tabla muestra una foto privada o el icono de usuario. Los filtros incluyen la cobertura de todas las plazas vigentes. Ver abre la ficha por General. Las otras secciones son Asignaciones laborales, Movimientos y Acceso al sistema. Esta última es solo una vista previa.
 
 Editar solicita los datos personales de un solo empleado mediante [la ruta de edición](../modules/organization/handlers/employees/edit.go) y abre el mismo formulario. Al guardar se puede conservar, reemplazar o quitar la foto. [La actualización](../modules/organization/services/employees/update.go) conserva el archivo anterior si falla la escritura.
 
@@ -130,7 +130,7 @@ Editar solicita los datos personales de un solo empleado mediante [la ruta de ed
 
 [Puestos organizacionales](../resources/js/pages/organization/positions/Index.tsx) recibe el catálogo de puestos, empresas, sedes, cargos y áreas habilitadas por sede. El [modal](../resources/js/pages/organization/positions/PositionDialog.tsx) permite crear de 1 a 100 plazas o editar una sola. La vista previa omite los números utilizados en la misma ubicación base. El [servicio](../modules/organization/services/positions/save.go) vuelve a calcular la lista antes de guardar el lote y su auditoría en una transacción.
 
-La empresa y sede base indican la ubicación. La cobertura determina qué puede supervisar cada puesto. En una empresa cubierta, omitir las sedes incluye todas las actuales y futuras. Todo el grupo incluye también empresas futuras. La [validación](../modules/organization/services/positions/validation.go) comprueba que el superior cubra a sus subordinados y que no haya ciclos. El listado muestra ocupación real. Ver y asignar permite consultar reservas y elegir empleado.
+La empresa y sede base indican la ubicación. La cobertura determina qué puede supervisar cada puesto. En una empresa cubierta, omitir las sedes incluye todas las actuales y futuras. Todo el grupo incluye también empresas futuras. La [validación](../modules/organization/services/positions/validation.go) comprueba que el superior cubra a sus subordinados y que no haya ciclos. El listado muestra ocupación real. Ver abre [la ficha del puesto](../resources/js/pages/organization/positions/Show.tsx) en una pestaña por ID. Asignar permite consultar reservas y elegir empleado.
 
 ## Cargos
 

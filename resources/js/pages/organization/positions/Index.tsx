@@ -1,3 +1,5 @@
+import { Link } from '@inertiajs/react';
+import { positionTab, tabInfo } from '../../../components/Panel/tabs';
 import { useScope } from '../assignments/ScopeFilters';
 import EmployeePicker from '../assignments/EmployeePicker';
 import type { Employee } from '../employees/types';
@@ -17,11 +19,19 @@ import AppLayout from '../../../layouts/AppLayout';
 
 const control = 'h-[2.8em] rounded-[0.75em] border border-border bg-surface px-[0.8em]';
 
-export default function Index({ catalog, employees = [] }: { catalog: Catalog; employees?: Employee[] }) {
+export default function Index({
+    catalog,
+    employees = [],
+    company,
+}: {
+    company?: number;
+    catalog: Catalog;
+    employees?: Employee[];
+}) {
     const [pick, setPick] = useState<Position>();
-    const scope = useScope(catalog);
+    const scope = useScope(catalog, company);
     const [search, setSearch] = useState('');
-    const [state, setState] = useState('');
+    const [state, setState] = useState(company ? 'Activo' : '');
     const [dialog, setDialog] = useState<{ key: number; position?: Position }>({ key: 0 });
     const open = (position?: Position) => setDialog((d) => ({ key: d.key + 1, position }));
     const { positions } = catalog;
@@ -29,7 +39,9 @@ export default function Index({ catalog, employees = [] }: { catalog: Catalog; e
     const visible = positions.filter(
         (p) =>
             scope.matches(p) &&
-            (!state || state === (!p.active ? 'Inactivo' : occupant(p) ? 'Ocupado' : 'Vacante')) &&
+            (!state ||
+                (state === 'Activo' && p.active) ||
+                state === (!p.active ? 'Inactivo' : occupant(p) ? 'Ocupado' : 'Vacante')) &&
             (p.name + ' ' + (occupant(p) ?? '')).toLowerCase().includes(search.toLowerCase().trim()),
     );
     const occupied = positions.filter((p) => p.active && occupant(p)).length;
@@ -88,6 +100,7 @@ export default function Index({ catalog, employees = [] }: { catalog: Catalog; e
                             onChange={(e) => setState(e.target.value)}
                         >
                             <option value="">Todos los estados</option>
+                            <option>Activo</option>
                             <option>Ocupado</option>
                             <option>Vacante</option>
                             <option>Inactivo</option>
@@ -120,7 +133,9 @@ export default function Index({ catalog, employees = [] }: { catalog: Catalog; e
                 {visible.map((p) => (
                     <tr key={p.id}>
                         <th scope="row" className="pl-[0.6em] wrap-anywhere">
-                            {p.name}
+                            <Link href={tabInfo(positionTab(p.id)).url} className="hover:text-link hover:underline">
+                                {p.name}
+                            </Link>
                         </th>
                         <td className="wrap-anywhere">{titles.get(p.job_title_id)}</td>
                         <td>
@@ -153,10 +168,16 @@ export default function Index({ catalog, employees = [] }: { catalog: Catalog; e
                             )}
                         </td>
                         <td>
+                            <Link
+                                className="mr-2 text-sm text-link hover:underline"
+                                href={tabInfo(positionTab(p.id)).url}
+                            >
+                                Ver
+                            </Link>
                             <EditButton name={p.name} onClick={() => open(p)} />{' '}
                             {p.active && (
                                 <button className="mr-2 text-sm text-link hover:underline" onClick={() => setPick(p)}>
-                                    Ver y asignar
+                                    Asignar
                                 </button>
                             )}
                         </td>

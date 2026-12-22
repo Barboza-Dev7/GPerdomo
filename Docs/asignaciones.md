@@ -32,7 +32,7 @@ Una plaza corporativa que cubre tres empresas requiere una sola asignación. La 
 
 La aplicación tiene 18 tablas de Organización después de las cinco [migraciones](../modules/organization/database/migrations/migrations.go). La versión PHP tiene además el flujo de cuentas y empleado_acceso_eventos, pendiente para la etapa de acceso.
 
-1. Abrir Organización → Asignaciones → Nueva asignación y buscar por nombre o documento. También se puede entrar por Empleados → Historial, Asignaciones → Ver historial o Puestos → Ver y asignar. Esta última entrada muestra reservas y lleva el puesto preseleccionado cuando está disponible.
+1. Abrir Organización → Asignaciones → Nueva asignación y buscar por nombre o documento. También se puede entrar por Empleados → Ver → Asignaciones laborales, Asignaciones → Ver historial o Puestos → Asignar. Esta última entrada muestra reservas y lleva el puesto preseleccionado cuando está disponible.
 2. Si falta vinculación, registrar empresa contratante activa y fecha de ingreso hasta hoy. Desde el selector la asignación se abre al guardar el ingreso. Desde el historial se puede guardar solo la vinculación y asignar más tarde.
 3. Registrar fechas, puesto y temporalidad. La pantalla anticipa la condición de principal. El servidor la decide dentro de la transacción. Los filtros de empresa y sede del listado consultan cobertura de las plazas vigentes, incluidas las secundarias.
 4. Desde el historial usar las acciones de cada periodo. Para cambiar de empresa contratante, registrar retiro, luego ingreso y nuevas asignaciones. Para cambiar solo de puesto usar Trasladar.
@@ -159,9 +159,9 @@ Las rutas usan la autenticación de Organización. No hay permisos específicos 
 
 ## 6. Pantallas y rutas
 
-- [Historial](../resources/js/pages/organization/assignments/History.tsx) y [formulario](../resources/js/pages/organization/assignments/AssignmentDialog.tsx). Cada empleado tiene pestaña propia. Se muestran vinculaciones, periodos y movimientos.
+- [Historial](../resources/js/pages/organization/assignments/History.tsx) y [formulario](../resources/js/pages/organization/assignments/AssignmentDialog.tsx). Cada empleado tiene pestaña propia. General muestra identificación y contacto. Asignaciones laborales reúne vinculaciones y periodos. Movimientos muestra apoyos, encargos y ausencias. Acceso al sistema es una vista previa deshabilitada.
 - Empleados y Asignaciones comparten indicadores. Los totales incluyen a los empleados inactivos. Con varias es un subconjunto de Con asignación. Puestos calcula vacantes como activos menos ocupados.
-- Sedes → Personal distingue plantilla, cobertura, ausencias y apoyos. Organigrama muestra titulares, encargos y supervisión actuales.
+- Sedes → Personal distingue plantilla, cobertura, ausencias y apoyos. Un apoyo fuera de cobertura no incrementa los puestos de la sede. Puestos → Ver abre información general, ocupación, jerarquía y eventos del puesto. Organigrama muestra titulares, encargos y supervisión actuales.
 - Las [rutas](../modules/organization/routes/web.go) de escritura parten de /organizacion/empleados/{employee}. POST vinculaciones, vinculaciones/{record}/retiros, asignaciones, apoyos, encargos, ausencias y movimientos/{record}/cancelaciones. PUT asignaciones/{record} modifica condiciones. POST sobre esa misma ruta con el sufijo principal, traslados, reversiones, anulaciones o finalizaciones ejecuta cada operación.
 
 ## 7. Verificación

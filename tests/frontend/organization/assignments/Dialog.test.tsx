@@ -59,7 +59,9 @@ for (const hired of [true, false]) {
                         />,
                     ),
                 );
-                const select = container.querySelector<HTMLSelectElement>('dialog select')!;
+                const select = container.querySelector<HTMLSelectElement>(
+                    hired ? 'dialog select[name=position]' : 'dialog select[name=company]',
+                )!;
                 if (hired) {
                     expect(select.value).toBe('8');
                     expect(select.textContent).not.toContain('TALLER 2');

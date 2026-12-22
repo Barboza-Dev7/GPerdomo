@@ -27,22 +27,26 @@ func Index(r *web.Request) *web.Response {
 	for _, count := range counts {
 		totals[count.CompanyID] = count.Total
 	}
-	type coverage struct { ID,Total,Occupied int64 }
-usage,err:=db.Select[coverage](r,`SELECT e.id,count(*) total,count(a.id) occupied
+	type coverage struct{ ID, Total, Occupied int64 }
+	usage, err := db.Select[coverage](r, `SELECT e.id,count(*) total,count(a.id) occupied
 FROM empresas e JOIN puestos p ON p.activo AND (p.cobertura='grupo' OR EXISTS(SELECT 1 FROM puesto_empresa pe WHERE pe.puesto_id=p.id AND pe.empresa_id=e.id))
 LEFT JOIN asignaciones a ON a.puesto_id=p.id AND a.activo AND daterange(a.fecha_inicio,a.fecha_fin,'[]') @> (now() AT TIME ZONE 'America/Bogota')::date
 GROUP BY e.id`)
-if err!=nil{return web.Fail(err)}
-byCompany:=map[int64]coverage{}
-for _,item:=range usage{byCompany[item.ID]=item}
-rows := make([]inertia.Props, 0, len(companies))
+	if err != nil {
+		return web.Fail(err)
+	}
+	byCompany := map[int64]coverage{}
+	for _, item := range usage {
+		byCompany[item.ID] = item
+	}
+	rows := make([]inertia.Props, 0, len(companies))
 	for _, company := range companies {
 		row := inertia.Props{
-			"id":           company.ID,
-			"legal_name":   company.LegalName,
-			"trade_name":   company.TradeName,
-			"positions":byCompany[company.ID].Total,"occupied":byCompany[company.ID].Occupied,
-"branch_count": totals[company.ID],
+			"id":         company.ID,
+			"legal_name": company.LegalName,
+			"trade_name": company.TradeName,
+			"positions":  byCompany[company.ID].Total, "occupied": byCompany[company.ID].Occupied,
+			"branch_count": totals[company.ID],
 			"nit":          company.NIT,
 			"active":       company.Active,
 		}

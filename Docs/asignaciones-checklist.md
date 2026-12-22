@@ -15,7 +15,7 @@
 - [x] Alta, edición, finalización, anulación y cambio de principal.
 - [x] Traslado, reversión y auditoría.
 - [x] Integrar historial, listado, filtros, empleados y puestos.
-- [x] Personal de sede y ficha lateral de puesto con cobertura, superior, reservas y acceso a la asignación.
+- [x] Personal de sede con indicadores y vacantes. Ficha individual del puesto con información general, ocupación, jerarquía e historial.
 - [x] Apoyos entre empresas por horas, ausencias y encargos.
 - [x] Supervisión provisional y organigrama actual. La tarjeta de Organización permanece visible sin enlace por decisión del usuario.
 - [x] Pruebas HTTP, componentes, compilación y revisión.
@@ -28,10 +28,13 @@
 
 ## Diferencias respecto a PHP y pruebas
 
-- [x] El historial hace de perfil laboral y se puede abrir desde Empleados. La ficha lateral sustituye la entrada independiente de asignación desde Puestos. Los cambios quedan en puesto_eventos.
+- [x] Empleados → Ver abre la ficha por General. Asignaciones → Ver historial abre la misma ficha por Asignaciones laborales. Movimientos separa los apoyos, encargos y ausencias. Puestos → Ver abre una pestaña propia.
 - [x] Comprobar en PostgreSQL la doble vinculación, doble ocupación, cierre que dejaría secundarias sin principal, reserva futura, cambio temporal de principal, traslado y reversión con origen ocupado.
 - [x] Comprobar apoyo entre empresas, movimientos contiguos, ausencia incompatible, cancelación, asignación de otro empleado, edición desactualizada, retiro y reingreso.
 - [x] Probar la selección inicial de empresa y puesto, la exclusión de plazas reservadas, los filtros habilitados y la navegación.
-- [ ] Ampliar paridad visual con PHP si se requiere perfil personal completo o una pantalla independiente de eventos del puesto. El detalle actual muestra reservas y ocupación.
+- [x] Mostrar los eventos del puesto y sus ocupantes en pestañas independientes de la ficha. Empresas enlaza a puestos y personal según cobertura. El formulario de asignaciones incluye filtros y supervisor actual.
+- [x] Mostrar Acceso al sistema como vista previa sin envío ni consulta de cuentas. Editar cargo informa que la consulta de roles está pendiente.
+- [ ] Integrar roles predeterminados del cargo, permisos de lectura y escritura, visibilidad de tarjetas, alcance por empresa, sede y empleado. En PHP se resuelven con políticas y AccesoPorAlcance.
+- [ ] Definir si se bloquea la cuenta al retirar la vinculación o al desactivar el perfil. En PHP se llama a bloquearPorBaja al desactivar. En Go ambos pasos son independientes y ninguno modifica la cuenta.
 - [ ] Verificar el recorrido completo en una sesión autenticada de navegador y probar concurrencia con dos conexiones independientes. Las pruebas HTTP automatizadas usan solicitudes sucesivas.
 - [ ] Antes de abrir a más perfiles, delimitar acceso a los motivos de ausencia y a las operaciones laborales. Actualmente se aplica la autenticación general del módulo.

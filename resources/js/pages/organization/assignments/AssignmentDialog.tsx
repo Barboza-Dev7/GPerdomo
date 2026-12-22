@@ -1,3 +1,5 @@
+import { useScope } from './ScopeFilters';
+import type { Node } from '../positions/types';
 import { useForm } from '@inertiajs/react';
 import { useEffect, useRef, useId } from 'react';
 import SideModal from '../../../components/UI/SideModal';
@@ -7,6 +9,7 @@ import type { Catalog } from '../positions/types';
 import { actions, type Dialog, type HistoryData } from './types';
 
 interface Props {
+    nodes?: Node[];
     employee: number;
     history: HistoryData;
     catalog: Catalog;
@@ -14,7 +17,7 @@ interface Props {
     onClose: () => void;
     onSaved: () => void;
 }
-export default function AssignmentDialog({ employee, history, catalog, dialog, onClose, onSaved }: Props) {
+export default function AssignmentDialog({ nodes = [], employee, history, catalog, dialog, onClose, onSaved }: Props) {
     const ref = useRef<HTMLDialogElement>(null);
     const formId = useId();
     useEffect(() => {
@@ -87,9 +90,11 @@ export default function AssignmentDialog({ employee, history, catalog, dialog, o
     const branches = catalog.branches
         .filter((b) => b.active)
         .map((b) => ({ ...b, name: catalog.companies.find((c) => c.id === b.company_id)?.name + ' · ' + b.name }));
+    const scope = useScope(catalog);
     const available = catalog.positions.filter(
         (p) =>
             p.active &&
+            scope.matches(p) &&
             p.id !== a?.position &&
             catalog.job_titles.some(
                 (t) =>
@@ -188,6 +193,19 @@ export default function AssignmentDialog({ employee, history, catalog, dialog, o
                         onChange={(e) => setData('end', e.target.value)}
                     />
                 )}
+                {assign && (
+                    <details className="text-sm">
+                        <summary className="cursor-pointer font-semibold text-link">
+                            Filtrar puestos por estructura
+                        </summary>
+                        <div className="mt-3 grid grid-cols-2 gap-2">{scope.controls}</div>
+                    </details>
+                )}
+                {transfer && (
+                    <p className="text-sm text-muted">
+                        La plaza de origen quedará libre el día de inicio del nuevo puesto.
+                    </p>
+                )}
                 {assign &&
                     select(
                         'Puesto disponible',
@@ -218,6 +236,10 @@ export default function AssignmentDialog({ employee, history, catalog, dialog, o
                                       .filter((c) => selected.companies.includes(c.id))
                                       .map((c) => c.name)
                                       .join(', ')}
+                        </p>
+                        <p>
+                            Supervisor actual ·{' '}
+                            {nodes.find((n) => n.id === selected.id)?.supervisor || 'Sin supervisor disponible'}
                         </p>
                         <p>Superior · {pos(selected.parent_id ?? 0)?.name ?? 'Sin superior'}</p>
                         <p className="font-bold text-primary">

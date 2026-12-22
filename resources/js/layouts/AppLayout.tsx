@@ -14,23 +14,26 @@ interface Props {
 export default function AppLayout({ children }: Props) {
     const {
         component,
-        props: { userName, panelKey, branch, employee },
+        props: { userName, panelKey, branch, employee, detail },
     } = usePage<{
         userName: string;
         panelKey: string;
         branch?: { id: number; name: string };
+        detail?: { id: number; name: string };
         employee?: { id: number; name: string };
     }>();
     return (
         <Panel
             key={panelKey}
-            active={pageTab(component, branch, employee)}
+            active={pageTab(component, branch, employee, detail)}
             tabLabel={
-                component === 'organization/assignments/History' && employee
-                    ? 'Historial · ' + employee.name
-                    : component === 'organization/branches/Show'
-                      ? branch?.name
-                      : undefined
+                component === 'organization/positions/Show'
+                    ? detail?.name
+                    : component === 'organization/assignments/History' && employee
+                      ? 'Empleado · ' + employee.name
+                      : component === 'organization/branches/Show'
+                        ? branch?.name
+                        : undefined
             }
             userName={userName}
             panelKey={panelKey}

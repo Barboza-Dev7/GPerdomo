@@ -41,6 +41,13 @@ test('searches the roster and opens a distinct history for each employee', () =>
             ),
         );
         expect(container.textContent).toContain('ANA DÍAZ');
+        const access = Array.from(container.querySelectorAll('nav button')).find(
+            (b) => b.textContent === 'Acceso al sistema',
+        ) as HTMLButtonElement;
+        flushSync(() => access.click());
+        expect(container.querySelectorAll('fieldset[disabled]')).toHaveLength(2);
+        expect(container.querySelector('form')).toBeNull();
+        expect(container.querySelector('input:not([disabled])')).toBeNull();
         expect(container.querySelector('header a')?.getAttribute('href')).toBe('/organizacion/asignaciones');
     } finally {
         root.unmount();
@@ -51,4 +58,9 @@ test('restores employee histories independently of branch tabs', () => {
     expect(id).toBe(historyTab(7));
     expect(tabInfo(id).url).toBe('/organizacion/empleados/7/asignaciones');
     expect(restoreTabs([id, historyTab(8), historyTab(0), id], 'Dashboard')).toEqual(['Dashboard', id, historyTab(8)]);
+});
+test('opens validated position tabs independently', () => {
+    const tab = pageTab('organization/positions/Show', undefined, undefined, { id: 12 });
+    expect(tabInfo(tab).url).toBe('/organizacion/puestos/12');
+    expect(restoreTabs([tab, 'organization/positions/Show:0'], 'Dashboard')).toEqual(['Dashboard', tab]);
 });

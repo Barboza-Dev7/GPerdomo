@@ -8,10 +8,10 @@ import (
 
 type Staff struct {
 	ID       int64  `json:"id"`
-	Base bool `json:"base"`
-Covered bool `json:"covered"`
-Title string `json:"title"`
-Employee int64  `json:"employee"`
+	Base     bool   `json:"base"`
+	Covered  bool   `json:"covered"`
+	Title    string `json:"title"`
+	Employee int64  `json:"employee"`
 	Name     string `json:"name"`
 	Position string `json:"position"`
 	Status   string `json:"status"`
@@ -38,20 +38,20 @@ LEFT JOIN empleados e ON e.id=a.empleado_id AND e.activo
 LEFT JOIN apoyos_temporales t ON t.asignacion_id=a.id AND t.activo AND t.inicio<=now() AND t.fin>now()
 LEFT JOIN ausencias x ON x.empleado_id=e.id AND x.activo AND x.inicio<=now() AND x.fin>now()
 WHERE p.covered OR p.base OR ? IN(t.sede_destino_id,t.sede_origen_id)
-ORDER BY status,name,p.nombre,p.id`, id,id,id,id)
+ORDER BY status,name,p.nombre,p.id`, id, id, id, id)
 }
 
 type Node struct {
-	ID         int64  `json:"id"`
-	Parent     int64  `json:"parent"`
-	Name       string `json:"name"`
-	Holder     string `json:"holder"`
-	Acting     string `json:"acting"`
-	Absent     bool   `json:"absent"`
+	ID                 int64  `json:"id"`
+	Parent             int64  `json:"parent"`
+	Name               string `json:"name"`
+	Holder             string `json:"holder"`
+	Acting             string `json:"acting"`
+	Absent             bool   `json:"absent"`
 	SupervisorPosition string `json:"supervisor_position"`
-Supervisor string `json:"supervisor"`
-	HolderID   int64  `json:"-" db:"holder_id"`
-	ActingID   int64  `json:"-" db:"acting_id"`
+	Supervisor         string `json:"supervisor"`
+	HolderID           int64  `json:"-" db:"holder_id"`
+	ActingID           int64  `json:"-" db:"acting_id"`
 }
 
 func Chart(ctx context.Context) ([]Node, error) {
@@ -78,13 +78,13 @@ WHERE p.activo ORDER BY p.nombre,p.id`)
 			seen[id] = true
 			p := byID[id]
 			if p.ActingID != 0 && p.ActingID != n.HolderID && p.ActingID != n.ActingID {
-				nodes[i].SupervisorPosition=p.Name
-nodes[i].Supervisor = p.Acting
+				nodes[i].SupervisorPosition = p.Name
+				nodes[i].Supervisor = p.Acting
 				break
 			}
 			if !p.Absent && p.HolderID != 0 && p.HolderID != n.HolderID && p.HolderID != n.ActingID {
-				nodes[i].SupervisorPosition=p.Name
-nodes[i].Supervisor = p.Holder
+				nodes[i].SupervisorPosition = p.Name
+				nodes[i].Supervisor = p.Holder
 				break
 			}
 			id = p.Parent

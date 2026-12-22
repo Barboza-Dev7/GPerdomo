@@ -1,3 +1,4 @@
+import { Link } from '@inertiajs/react';
 import { useState } from 'react';
 import Button from '../../../components/UI/Button';
 import Icon from '../../../components/UI/Icon';
@@ -67,7 +68,20 @@ function CompanyList({ companies, onEdit }: { companies: Company[]; onEdit: (com
                     </th>
                     <td>{company.nit}</td>
                     <td className="text-center">{company.branch_count}</td>
-                    <td>Sin puestos asignados</td>
+                    <td>
+                        <Link
+                            className="font-semibold text-link hover:underline"
+                            href={'/organizacion/puestos?empresa=' + company.id}
+                        >
+                            {company.occupied ?? 0} de {company.positions ?? 0} ocupados
+                        </Link>
+                        <Link
+                            className="block text-sm text-link hover:underline"
+                            href={'/organizacion/asignaciones?empresa=' + company.id}
+                        >
+                            Ver personal
+                        </Link>
+                    </td>
 
                     <td>
                         <StatusBadge active={company.active} />

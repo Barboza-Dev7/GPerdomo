@@ -2,8 +2,10 @@ import { useState } from 'react';
 import type { Catalog, Position } from '../positions/types';
 import type { Employee } from '../employees/types';
 
-export function useScope(catalog?: Catalog) {
-    const [filters, set] = useState<Record<string, string>>({});
+export function useScope(catalog?: Catalog, company?: number) {
+    const [filters, set] = useState<Record<string, string>>({
+        Empresa: catalog?.companies.find((c) => c.id === company)?.name ?? '',
+    });
     const fields = {
         Empresa: catalog?.companies.map((c) => c.name),
         Sede: catalog?.branches.map((b) => b.name),

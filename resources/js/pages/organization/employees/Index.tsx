@@ -112,9 +112,14 @@ export default function Index({ employees, catalog }: { employees: Employee[]; c
                     <div className="flex gap-2">
                         <Link
                             className="text-link hover:underline"
-                            href={tabs['organization/employees/Index'].url + '/' + employee.id + '/asignaciones'}
+                            href={
+                                tabs['organization/employees/Index'].url +
+                                '/' +
+                                employee.id +
+                                '/asignaciones?seccion=general'
+                            }
                         >
-                            Historial
+                            Ver
                         </Link>
                         <EditButton name={employee.name} onClick={() => void edit(employee.id)} />
                     </div>
