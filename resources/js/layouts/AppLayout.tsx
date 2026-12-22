@@ -4,7 +4,7 @@ import Header from '../components/Panel/Header';
 import Sidebar from '../components/Panel/Sidebar';
 import TabBar from '../components/Panel/TabBar';
 import Workspace from '../components/Panel/Workspace';
-import { tabs, type Tab } from '../components/Panel/tabs';
+import { pageTab, tabInfo, type Tab } from '../components/Panel/tabs';
 import { useTabs } from '../components/Panel/useTabs';
 
 interface Props {
@@ -14,17 +14,30 @@ interface Props {
 export default function AppLayout({ children }: Props) {
     const {
         component,
-        props: { userName, panelKey },
-    } = usePage<{ userName: string; panelKey: string }>();
+        props: { userName, panelKey, branch },
+    } = usePage<{ userName: string; panelKey: string; branch?: { id: number; name: string } }>();
     return (
-        <Panel key={panelKey} active={component as Tab} userName={userName} panelKey={panelKey}>
+        <Panel
+            key={panelKey}
+            active={pageTab(component, branch)}
+            branchName={component === 'organization/branches/Show' ? branch?.name : undefined}
+            userName={userName}
+            panelKey={panelKey}
+        >
             {children}
         </Panel>
     );
 }
 
-function Panel({ children, active, userName, panelKey }: Props & { active: Tab; userName: string; panelKey: string }) {
-    const controls = useTabs(active, panelKey);
+interface PanelProps extends Props {
+    active: Tab;
+    branchName?: string;
+    userName: string;
+    panelKey: string;
+}
+
+function Panel({ children, active, branchName, userName, panelKey }: PanelProps) {
+    const controls = useTabs(active, panelKey, branchName);
     const [expanded, setExpanded] = useState(false);
     const toggle = () => setExpanded(!expanded);
 
@@ -36,14 +49,14 @@ function Panel({ children, active, userName, panelKey }: Props & { active: Tab; 
                 if (e.key === 'Escape') setExpanded(false);
             }}
         >
-            <Head title={tabs[active].label + ' | Grupo Perdomo'} />
+            <Head title={tabInfo(active, controls.labels).label + ' | Grupo Perdomo'} />
             <Sidebar active={active} visit={controls.visit} expanded={expanded} toggle={toggle} />
             <div className="flex min-w-0 flex-1 flex-col">
                 <Header userName={userName} expanded={expanded} toggle={toggle} visit={controls.visit} />
                 <TabBar {...controls} />
                 {controls.failed && (
                     <p role="alert" className="bg-danger-soft p-3 text-center text-sm text-danger">
-                        No se pudo abrir {tabs[controls.failed].label}.{' '}
+                        No se pudo abrir {tabInfo(controls.failed, controls.labels).label}.{' '}
                         <button
                             type="button"
                             className="cursor-pointer underline"

@@ -1,6 +1,6 @@
 import { cloneElement, type ReactElement, useState } from 'react';
 import ErrorBoundary from '../UI/ErrorBoundary';
-import { tabs, type Tab } from './tabs';
+import { tabInfo, type Tab } from './tabs';
 
 interface RetryProps {
     retry: (id: Tab) => void;
@@ -29,7 +29,7 @@ function Panel({ id, page, retry, pending }: RetryProps & { id: Tab; page?: Reac
             className="h-full overflow-auto p-[var(--workspace-padding)] focus-visible:-outline-offset-2"
         >
             {content && (
-                <ErrorBoundary title={tabs[id].label} resetKey={content} pending={!!pending} onRetry={() => retry(id)}>
+                <ErrorBoundary title={tabInfo(id).label} resetKey={content} pending={!!pending} onRetry={() => retry(id)}>
                     {cloneElement(content, { key: id })}
                 </ErrorBoundary>
             )}

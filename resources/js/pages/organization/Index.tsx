@@ -4,7 +4,7 @@ import PageHeader from '../../components/UI/PageHeader';
 import { tabs } from '../../components/Panel/tabs';
 import AppLayout from '../../layouts/AppLayout';
 
-const sectionsFor = (totalCompanies: number, totalBrands: number, totalBranches: number) =>
+const sectionsFor = (totalCompanies: number, totalBrands: number, totalBranches: number, totalEmployees: number) =>
     [
         {
             title: 'Empresas',
@@ -33,9 +33,25 @@ const sectionsFor = (totalCompanies: number, totalBrands: number, totalBranches:
             icon: 'layers',
             href: tabs['organization/areas/Index'].url,
         },
-        { title: 'Cargos', description: 'Catálogo de cargos laborales', icon: 'briefcase' },
-        { title: 'Puestos', description: 'Plazas y dependencias jerárquicas', icon: 'hierarchy' },
-        { title: 'Empleados', description: 'Personal del grupo', icon: 'team', count: 4 },
+        {
+            title: 'Cargos',
+            description: 'Catálogo de cargos laborales',
+            icon: 'briefcase',
+            href: tabs['organization/jobtitles/Index'].url,
+        },
+        {
+            title: 'Puestos',
+            description: 'Plazas y dependencias jerárquicas',
+            icon: 'hierarchy',
+            href: tabs['organization/positions/Index'].url,
+        },
+        {
+            title: 'Empleados',
+            description: 'Personal del grupo',
+            icon: 'team',
+            count: totalEmployees,
+            href: tabs['organization/employees/Index'].url,
+        },
         { title: 'Asignaciones', description: 'Ocupación de puestos laborales', icon: 'hierarchy' },
         { title: 'Organigrama', description: 'Estructura y jerarquía empresarial', icon: 'hierarchy' },
     ] as const;
@@ -58,12 +74,14 @@ export default function Index({
     totalCompanies,
     totalBrands,
     totalBranches,
+    totalEmployees = 0,
 }: {
     totalCompanies: number;
     totalBrands: number;
     totalBranches: number;
+    totalEmployees?: number;
 }) {
-    const sections = sectionsFor(totalCompanies, totalBrands, totalBranches);
+    const sections = sectionsFor(totalCompanies, totalBrands, totalBranches, totalEmployees);
     return (
         <div className="text-[clamp(0.875rem,min(1.04vw,1.8dvh),1.25rem)] text-navy">
             <PageHeader title="Organización" subtitle="Administra la estructura empresarial de Grupo Perdomo." />

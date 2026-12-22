@@ -9,15 +9,16 @@ import (
 )
 
 type Save struct {
-	RemovePhoto bool        `json:"remove_photo"`
-	CompanyID   int64       `json:"company_id"`
-	Name        string      `json:"name"`
-	Department  string      `json:"department"`
-	City        string      `json:"city"`
-	Address     string      `json:"address"`
-	Phone       *string     `json:"phone"`
-	Active      *bool       `json:"active"`
-	Photo       *web.Upload `json:"photo"`
+	ReturnToDetail bool        `json:"return_to_detail"`
+	RemovePhoto    bool        `json:"remove_photo"`
+	CompanyID      int64       `json:"company_id"`
+	Name           string      `json:"name"`
+	Department     string      `json:"department"`
+	City           string      `json:"city"`
+	Address        string      `json:"address"`
+	Phone          *string     `json:"phone"`
+	Active         *bool       `json:"active"`
+	Photo          *web.Upload `json:"photo"`
 }
 
 func (f *Save) Validate(r *web.Request) error {

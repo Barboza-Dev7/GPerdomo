@@ -21,12 +21,24 @@ type branchRow struct {
 	PhotoURL string `json:"photo_url,omitempty"`
 }
 
-func Index(r *web.Request) *web.Response {
-	companies, err := db.Table("empresas").
+func companyOptions(r *web.Request) ([]companyOption, error) {
+	return db.Table("empresas").
 		Select("id").
 		SelectRaw("coalesce(nombre_comercial, razon_social) as name").
 		OrderBy("razon_social").
 		Get[companyOption](r)
+}
+
+func rowFor(branch models.Branch) branchRow {
+	row := branchRow{Branch: branch}
+	if branch.Photo != nil {
+		row.PhotoURL = "/organizacion/sedes/" + strconv.FormatInt(branch.ID, 10) + "/foto"
+	}
+	return row
+}
+
+func Index(r *web.Request) *web.Response {
+	companies, err := companyOptions(r)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -36,10 +48,7 @@ func Index(r *web.Request) *web.Response {
 	}
 	rows := make([]branchRow, len(branches))
 	for i, branch := range branches {
-		rows[i].Branch = branch
-		if branch.Photo != nil {
-			rows[i].PhotoURL = "/organizacion/sedes/" + strconv.FormatInt(branch.ID, 10) + "/foto"
-		}
+		rows[i] = rowFor(branch)
 	}
 	return inertia.Render("organization/branches/Index", inertia.Props{
 		"companies": companies,

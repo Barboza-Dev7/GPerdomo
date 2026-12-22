@@ -17,7 +17,13 @@ Busca la tarea con **Ctrl + F**. Los enlaces apuntan a los archivos del reposito
 
 ## Localizador de archivos
 
+**Sedes → Ver → Configuración** permite seleccionar áreas y marcas y revisar el resumen antes de guardar. Consulta la [vista](../resources/js/pages/organization/branches/BranchSettings.tsx), el [servicio](../modules/organization/services/branchsettings/update.go) y las [pruebas](../tests/feature/organization/branchsettings/update_test.go).
+
+**Ver sede** abre la [ficha](../resources/js/pages/organization/branches/Show.tsx) y su [sección General](../resources/js/pages/organization/branches/BranchGeneral.tsx). Consulta el [handler](../modules/organization/handlers/branches/show.go) y las [claves de pestañas](../resources/js/components/Panel/tabs.ts).
+
 La tarjeta **Áreas y departamentos** permite buscar, crear, editar y desactivar áreas. Consulta el [handler](../modules/organization/handlers/areas/index.go), la [vista](../resources/js/pages/organization/areas/Index.tsx) y el [modal](../resources/js/pages/organization/areas/AreaDialog.tsx). Cada área contiene sus departamentos. Consulta el [modal de departamentos](../resources/js/pages/organization/areas/DepartmentDialog.tsx), los [handlers](../modules/organization/handlers/departments/) y las [pruebas](../tests/feature/organization/departments/).
+
+**Cargos** permite crear, editar, filtrar y desactivar cargos por área y departamento opcional. Consulta la [vista y reglas](frontend.md#cargos), los [handlers](../modules/organization/handlers/jobtitles/) y las [pruebas](../tests/feature/organization/jobtitles/).
 
 ### Aplicación y navegación
 

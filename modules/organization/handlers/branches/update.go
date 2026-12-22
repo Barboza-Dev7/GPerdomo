@@ -21,5 +21,8 @@ func Update(r *web.Request) *web.Response {
 	if err := branches.Update(r, &branch, form); err != nil {
 		return web.Fail(err)
 	}
+	if form.ReturnToDetail {
+		return web.RedirectRoute("organization.branches.show", &branch)
+	}
 	return web.RedirectRoute("organization.branches.index")
 }

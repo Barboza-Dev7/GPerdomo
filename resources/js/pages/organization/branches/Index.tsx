@@ -1,3 +1,5 @@
+import { Link } from '@inertiajs/react';
+import { branchTab, tabInfo } from '../../../components/Panel/tabs';
 import TableContainer from '../../../components/Tables/TableContainer';
 import TableFooter from '../../../components/Tables/TableFooter';
 import TableLogo from '../../../components/Tables/TableLogo';
@@ -15,7 +17,7 @@ import type { Branch, CompanyOption } from './types';
 
 const BranchDialog = lazy(() => import('./BranchDialog'));
 
-const action = 'flex items-center gap-2 rounded-md border border-border bg-surface px-2 py-1 text-[0.86em]';
+const action = 'flex items-center gap-2 rounded-md border border-border bg-surface px-2 py-1 text-[0.86em] hover:border-primary-border hover:bg-primary-soft hover:text-link';
 
 export default function Index({ branches, companies }: { branches: Branch[]; companies: CompanyOption[] }) {
     const [dialog, setDialog] = useState<{ key: number; branch?: Branch }>({ key: 0 });
@@ -96,9 +98,13 @@ export default function Index({ branches, companies }: { branches: Branch[]; com
                         </td>
                         <td>
                             <div className="flex gap-1.5">
-                                <button type="button" disabled className={action}>
+                                <Link
+                                    href={tabInfo(branchTab(branch.id)).url}
+                                    aria-label={`Ver ${branch.name}`}
+                                    className={action}
+                                >
                                     <Icon name="eye" className="size-[1em]" /> Ver
-                                </button>
+                                </Link>
                                 <EditButton name={branch.name} onClick={() => openDialog(branch)} />
                             </div>
                         </td>

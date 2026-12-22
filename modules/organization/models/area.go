@@ -8,6 +8,7 @@ import (
 
 type Area struct {
 	model.Model
+	Branches    []Branch     `json:"-" model:"belongs_to_many,table=sede_area,parent_column=area_id,related_column=sede_id"`
 	Departments []Department `json:"departments,omitzero" model:"has_many"`
 	ID          int64        `json:"id"`
 	Name        string       `json:"name" db:"nombre"`

@@ -55,10 +55,10 @@ Consulta [Convenciones](convenciones.md) para nombres, compatibilidad con la bas
 | --- | --- | --- |
 | Organización | Totales de Empresas, Marcas y Sedes en PostgreSQL | Empleados tiene una cantidad fija. Hay tarjetas de recursos aún sin ruta. |
 | Empresas | Listado, creación, edición, estado, logo y número de sedes | El listado se muestra sin búsqueda ni filtro de estado. Los indicadores de marcas, empleados y puestos son provisionales. |
-| Áreas | Catálogo global, búsqueda local, creación, edición y estado | Asociaciones con sedes pendientes. |
+| Áreas | Catálogo global, búsqueda local, creación, edición y estado | La asociación con cada sede se configura en su ficha. |
 | Departamentos | Creación, edición y estado dentro del área seleccionada | El nombre es único por área. La edición conserva el área original. |
 | Marcas | Listado, creación, edición, estado, logo y filtros locales | El filtrado trabaja sobre el listado completo. |
-| Sedes | [Listado, creación y edición](../resources/js/pages/organization/branches/Index.tsx), ubicación y foto privada | Ver, buscar y filtrar por estado siguen pendientes. |
+| Sedes | [Listado, creación y edición](../resources/js/pages/organization/branches/Index.tsx), ubicación y foto privada | [Ficha General](../resources/js/pages/organization/branches/Show.tsx) disponible. Configuración administra `sede_area` y `sede_marca`. Personal sigue pendiente. |
 | Los tres recursos | Lectura y escritura autenticadas | Sin eliminación definitiva, paginación de servidor ni permisos diferenciados por rol. |
 | Panel | Restaura las pestañas y conserva páginas montadas al cambiar de pestaña | La protección de borradores depende de cada formulario. El cierre de los modales actuales puede descartar cambios. |
 

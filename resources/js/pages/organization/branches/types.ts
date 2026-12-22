@@ -1,3 +1,5 @@
+import type { Company } from '../companies/types';
+
 export interface Branch {
     id: number;
     company_id: number;
@@ -12,4 +14,24 @@ export interface Branch {
 export interface CompanyOption {
     id: number;
     name: string;
+}
+
+export type BranchCompany = Pick<Company, 'legal_name' | 'trade_name' | 'nit' | 'logo_url'>;
+
+export interface BranchDetails {
+    branch: Branch;
+    company: BranchCompany;
+    createdAt: string | null;
+}
+
+export interface SettingOption {
+    id: number;
+    name: string;
+    active: boolean;
+    selected: boolean;
+}
+
+export interface BranchConfiguration {
+    areas: SettingOption[];
+    brands: SettingOption[];
 }

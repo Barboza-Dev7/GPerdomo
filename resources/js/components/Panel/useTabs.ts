@@ -1,6 +1,6 @@
 import { router } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
-import { hasDraft, restoreTabs, tabs, type Tab } from './tabs';
+import { hasDraft, pageTab, restoreTabs, tabInfo, type Tab } from './tabs';
 
 function readTabs(key: string, active: Tab) {
     try {
@@ -10,9 +10,18 @@ function readTabs(key: string, active: Tab) {
     }
 }
 
-export function useTabs(active: Tab, panelKey: string) {
+export function useTabs(active: Tab, panelKey: string, branchName?: string) {
     const key = 'gp:panel-tabs:' + panelKey;
     const [open, setOpen] = useState<Tab[]>(() => readTabs(key, active));
+    const [labels, setLabels] = useState<Record<string, string>>(() => {
+        try {
+            const saved = JSON.parse(sessionStorage.getItem(key + ':labels') ?? '{}');
+            return Object.fromEntries(open.filter((id) => typeof saved?.[id] === 'string').map((id) => [id, saved[id]]));
+        } catch {
+            return {};
+        }
+    });
+    if (branchName && labels[active] !== branchName) setLabels({ ...labels, [active]: branchName });
     const [pending, setPending] = useState<Tab | null>(null);
     const [failed, setFailed] = useState<Tab | null>(null);
 
@@ -22,10 +31,11 @@ export function useTabs(active: Tab, panelKey: string) {
     useEffect(() => {
         try {
             sessionStorage.setItem(key, JSON.stringify(open));
+            sessionStorage.setItem(key + ':labels', JSON.stringify(labels, open));
         } catch {
             // The workspace still works when browser storage is disabled.
         }
-    }, [key, open]);
+    }, [key, open, labels]);
 
     useEffect(() => {
         const selected = document.getElementById('tab-' + active);
@@ -46,22 +56,22 @@ export function useTabs(active: Tab, panelKey: string) {
 
     function load(id: Tab, closing?: Tab) {
         if (pending) return;
-        setPending(id);
         setFailed(null);
         function fail() {
             setFailed(id);
             return false;
         }
         router.get(
-            tabs[id].url,
+            tabInfo(id).url,
             {},
             {
+                onStart: () => setPending(id),
                 replace: !!closing || id === active,
                 preserveScroll: true,
                 onNetworkError: fail,
                 onHttpException: fail,
                 onSuccess: (page) => {
-                    if (closing && page.component === id) remove(closing);
+                    if (closing && pageTab(page.component, page.props.branch as { id: number } | undefined) === id) remove(closing);
                     requestAnimationFrame(() => document.getElementById('tab-' + id)?.focus());
                 },
                 onFinish: () => setPending(null),
@@ -80,7 +90,7 @@ export function useTabs(active: Tab, panelKey: string) {
         }
     }
 
-    return { active, open, pending, failed, visit, retry, close };
+    return { active, open, labels, pending, failed, visit, retry, close };
 }
 
 export type TabControls = ReturnType<typeof useTabs>;

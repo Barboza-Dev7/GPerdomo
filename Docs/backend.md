@@ -9,6 +9,17 @@ Todas las rutas se definen en [routes/web.go del módulo](../modules/organizatio
 | Método y URL | Nombre de ruta | Handler |
 | --- | --- | --- |
 | GET `/organizacion` | `organization.index` | `organization.Index` |
+| GET `/organizacion/cargos` | `organization.jobtitles.index` | `jobtitles.Index` |
+| GET `/organizacion/puestos` | `organization.positions.index` | `positions.Index` |
+| GET `/organizacion/empleados` | `organization.employees.index` | `employees.Index` |
+| POST `/organizacion/empleados` | `organization.employees.store` | `employees.Store` |
+| GET `/organizacion/empleados/{employee}/editar` | `organization.employees.edit` | `employees.Edit` |
+| PUT `/organizacion/empleados/{employee}` | `organization.employees.update` | `employees.Update` |
+| GET `/organizacion/empleados/{employee}/foto` | `organization.employees.photo` | `employeephotos.Show` |
+| POST `/organizacion/puestos` | `organization.positions.store` | `positions.Store` |
+| PUT `/organizacion/puestos/{position}` | `organization.positions.update` | `positions.Update` |
+| POST `/organizacion/cargos` | `organization.jobtitles.store` | `jobtitles.Store` |
+| PUT `/organizacion/cargos/{job_title}` | `organization.jobtitles.update` | `jobtitles.Update` |
 | GET `/organizacion/areas-y-departamentos` | `organization.areas.index` | `areas.Index` |
 | POST `/organizacion/areas` | `organization.areas.store` | `areas.Store` |
 | PUT `/organizacion/areas/{area}` | `organization.areas.update` | `areas.Update` |
@@ -24,7 +35,10 @@ Todas las rutas se definen en [routes/web.go del módulo](../modules/organizatio
 | GET `/organizacion/marcas/{brand}/logo` | `organization.brands.logo` | `logos.ShowBrand` |
 | GET `/organizacion/sedes` | `organization.branches.index` | `branches.Index` |
 | POST `/organizacion/sedes` | `organization.branches.store` | `branches.Store` |
+| GET `/organizacion/sedes/{branch}` | `organization.branches.show` | `branches.Show` |
 | PUT `/organizacion/sedes/{branch}` | `organization.branches.update` | `branches.Update` |
+| GET `/organizacion/sedes/{branch}/configuracion` | `organization.branchsettings.show` | `branchsettings.Show` |
+| PATCH `/organizacion/sedes/{branch}/configuracion` | `organization.branchsettings.update` | `branchsettings.Update` |
 | GET `/organizacion/sedes/{branch}/foto` | `organization.branches.photo` | `photos.Show` |
 
 Las pantallas de alta y edición usan un modal sobre el listado. La fila contiene los datos editables. No se necesita una ruta GET adicional para abrir estos dos formularios.
@@ -69,6 +83,8 @@ Cada área incluye sus departamentos ordenados por nombre mediante `WithWhere`. 
 
 ### Sedes y empresas
 
+La [ficha de sede](../modules/organization/handlers/branches/show.go) entrega `branch`, la fecha de registro `createdAt`, la empresa `company` con razón social, nombre comercial, NIT y URL opcional de logo, además de las opciones `companies` del formulario. Las rutas internas de archivos privados no se exponen. El PUT con `return_to_detail: true` vuelve a la ficha de la misma sede. En el listado vuelve al índice.
+
 El [listado de Sedes](../modules/organization/handlers/branches/index.go) entrega dos arreglos. `branches` contiene las filas ordenadas por nombre. `companies` contiene las opciones `{ id, name }` de todas las empresas. El nombre comercial tiene prioridad y, si es nulo, se usa la razón social. Con cero registros el contrato sigue siendo `[]` para cada colección vacía.
 
 La [migración](../modules/organization/database/migrations/2026_12_21_235500_create_branches_table.go) indexa `empresa_id` y restringe la eliminación de una empresa con sedes. El [listado de Empresas](../modules/organization/handlers/companies/index.go) agrupa las sedes por empresa en `branch_count`, incluidas las inactivas. Al cambiar de empresa, comprueba los dos conteos al volver a consultar la vista.
@@ -88,7 +104,7 @@ Sigue [Store](../modules/organization/handlers/companies/store.go), [Update](../
 1. [Store](../modules/organization/handlers/branches/store.go) y [Update](../modules/organization/handlers/branches/update.go) comparten `validate`. En edición, `model.FromRoute[models.Branch]` obtiene la sede por `{branch}`. Una sede inexistente devuelve 404.
 2. [Save.Validate](../modules/organization/requests/branches/save.go) comprueba que la empresa exista, exige nombre, dirección, departamento y ciudad, y convierte nombre y dirección a mayúsculas. [HasCity](../resources/data/locations.go) verifica los nombres exactos del catálogo. Una pareja inválida devuelve un error en `city`.
 3. Si se adjunta una foto, el [handler](../modules/organization/handlers/branches/store.go) llama a `PhotoError()` tras verificar la ubicación. Si el WebP es inválido, supera las dimensiones permitidas o incumple la proporción 16:9, devuelve un error en `photo` antes de guardar.
-4. [Create](../modules/organization/services/branches/create.go) o [Update](../modules/organization/services/branches/update.go) persisten el registro y coordinan la [foto privada](acceso-y-archivos.md#foto-de-sede). La edición admite PUT JSON o multipart si se adjunta una foto. Al terminar se redirige a `organization.branches.index`.
+4. [Create](../modules/organization/services/branches/create.go) o [Update](../modules/organization/services/branches/update.go) persisten el registro y coordinan la [foto privada](acceso-y-archivos.md#foto-de-sede). La edición admite PUT JSON o multipart si se adjunta una foto. Al terminar se vuelve a `organization.branches.index` o a `organization.branches.show` si se editó desde la ficha.
 
 ### Formato al crear y editar
 
@@ -114,3 +130,9 @@ Los cambios de esquema son progresivos. Añade una migración posterior cuando l
 | Agregar una instrucción como `remove_logo` | Request, servicio y formulario. No necesita columna si no es un dato persistente |
 
 Consulta [la migración de Empresas](../modules/organization/database/migrations/2026_12_21_160713_create_companies_table.go) para tipos y valores predeterminados y [la de Marcas](../modules/organization/database/migrations/2026_12_21_172242_create_brands_table.go) para el índice por expresión. Verifica el destino de la conexión y las migraciones pendientes antes de aplicarlas.
+
+## Configuración de sedes
+
+[General](../modules/organization/handlers/branches/show.go) entrega `settings: null`. [Configuración](../modules/organization/handlers/branchsettings/show.go) reutiliza la ficha e incluye `settings.areas` y `settings.brands`. Cada opción lleva `id`, `name`, `active` (estado del catálogo) y `selected` (vínculo activo). El PATCH envía ambas listas de IDs positivos y distintos. Una lista vacía desactiva las asociaciones editables del grupo.
+
+El [servicio](../modules/organization/services/branchsettings/update.go) bloquea la sede y procesa las dos listas en una transacción. Los vínculos con registros inactivos del catálogo se conservan. Una asociación existente se reactiva en la misma fila. Las relaciones de los modelos incluyen el historial de asociaciones inactivas, por lo que para consultar la disponibilidad hay que comprobar el catálogo y el campo `activo` de la tabla intermedia. Las rutas usan el grupo autenticado de Organización.

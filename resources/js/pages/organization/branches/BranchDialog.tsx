@@ -18,12 +18,19 @@ const photoOptions = {
     maxOutputMB: 2,
 } as const;
 
-export default function BranchDialog({ companies, branch }: { companies: CompanyOption[]; branch?: Branch }) {
+interface Props {
+    companies: CompanyOption[];
+    branch?: Branch;
+    returnToDetail?: boolean;
+}
+
+export default function BranchDialog({ companies, branch, returnToDetail = false }: Props) {
     const ref = useRef<HTMLDialogElement>(null);
     const [closed, setClosed] = useState(false);
     const formId = useId();
     const [checking, setChecking] = useState(false);
     const { data, setData, post, put, errors, processing, recentlySuccessful, clearErrors, setError } = useForm({
+        return_to_detail: returnToDetail,
         company_id: branch?.company_id ?? 0,
         name: branch?.name ?? '',
         department: branch?.department ?? '',

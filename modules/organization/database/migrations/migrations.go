@@ -8,4 +8,9 @@ var All = []db.Migration{
 	{Name: "2026_12_21_235500_create_sedes_table", Run: createBranchesTable},
 	{Name: "2026_12_22_090000_create_areas_table", Run: createAreasTable},
 	{Name: "2026_12_22_103000_create_departamentos_table", Run: createDepartmentsTable},
+	{Name: "2026_12_22_110001_create_sede_area_table", Run: createBranchAreaTable},
+	{Name: "2026_12_22_110002_create_sede_marca_table", Run: createBranchBrandTable},
+	{Name: "2026_12_22_120000_create_cargos_table", Run: createJobTitlesTable},
+	{Name: "2026_12_22_130000_create_puestos_table", Run: createPositionsTable},
+	{Name: "2026_12_22_140000_create_empleados_table", Run: createEmployeesTable},
 }

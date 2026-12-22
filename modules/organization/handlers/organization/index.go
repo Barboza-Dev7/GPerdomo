@@ -21,5 +21,14 @@ func Index(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	return inertia.Render("organization/Index", inertia.Props{"totalBranches": branches, "totalCompanies": total, "totalBrands": brands})
+	employees, err := model.Query[models.Employee]().Count(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	return inertia.Render("organization/Index", inertia.Props{
+		"totalEmployees": employees,
+		"totalBranches":  branches,
+		"totalCompanies": total,
+		"totalBrands":    brands,
+	})
 }

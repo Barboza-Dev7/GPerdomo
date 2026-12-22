@@ -1,9 +1,9 @@
 import type { KeyboardEvent } from 'react';
 import Icon from '../UI/Icon';
-import { modules, tabs, type Tab } from './tabs';
+import { modules, tabInfo, tabs, type Tab } from './tabs';
 import type { TabControls } from './useTabs';
 
-export default function TabBar({ active, open, visit, close, pending }: TabControls) {
+export default function TabBar({ active, open, labels, visit, close, pending }: TabControls) {
     function navigate(event: KeyboardEvent, id: Tab) {
         const index = open.indexOf(id);
         const target = {
@@ -35,6 +35,7 @@ export default function TabBar({ active, open, visit, close, pending }: TabContr
                         <button
                             type="button"
                             role="tab"
+                            title={tabInfo(id, labels).label}
                             id={'tab-' + id}
                             aria-selected={id === active}
                             aria-controls={'panel-' + id}
@@ -43,14 +44,14 @@ export default function TabBar({ active, open, visit, close, pending }: TabContr
                             onKeyDown={(e) => navigate(e, id)}
                             className="flex h-full min-w-0 flex-1 cursor-pointer items-center gap-2.5 rounded-lg pl-4 pr-1 text-[13px] font-semibold focus-visible:-outline-offset-2"
                         >
-                            <Icon name={tabs[id].icon} className="size-[19px] shrink-0" />
-                            <span className="truncate">{tabs[id].label}</span>
+                            <Icon name={tabInfo(id, labels).icon} className="size-[19px] shrink-0" />
+                            <span className="truncate">{tabInfo(id, labels).label}</span>
                         </button>
                         {id !== 'Dashboard' && (
                             <button
                                 type="button"
                                 className="mr-1 grid aspect-square h-full cursor-pointer place-items-center rounded-md hover:bg-primary-tint"
-                                aria-label={'Cerrar ' + tabs[id].label}
+                                aria-label={'Cerrar ' + tabInfo(id, labels).label}
                                 onClick={() => close(id)}
                             >
                                 <Icon name="close" className="size-4" />

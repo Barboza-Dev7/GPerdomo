@@ -8,6 +8,7 @@ import (
 
 type Brand struct {
 	model.Model
+	Branches    []Branch   `json:"-" model:"belongs_to_many,table=sede_marca,parent_column=marca_id,related_column=sede_id"`
 	ID          int64      `json:"id"`
 	Name        string     `json:"name" db:"nombre"`
 	Description *string    `json:"description" db:"descripcion"`

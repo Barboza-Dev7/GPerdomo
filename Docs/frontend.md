@@ -38,7 +38,7 @@ Las rutas de esta sección parten de [resources/js/components](../resources/js/c
 
 `internal: true` permite abrir una pantalla sin agregarla al menú de módulos. Para entrar desde Organización añade un enlace en [su Index](../resources/js/pages/organization/Index.tsx). La lista de claves abiertas vive en `sessionStorage` bajo `gp:panel-tabs:<panelKey>`. La restauración incluye Dashboard y la vista activa, descarta claves desconocidas y traduce claves antiguas mediante `previousKeys`. Si renombras una página, revisa también ese mapa.
 
-Se guardan las claves de pestañas. Los valores locales de un formulario o filtro pueden conservarse mientras su componente siga montado, pero no se reconstruyen a partir de esas claves al recargar. `hasDraft` inspecciona formularios con `data-panel-draft`. Los modales actuales se pueden cerrar sin confirmación.
+Se guardan las claves de pestañas y los nombres de las sedes abiertas. Los valores locales de un formulario o filtro pueden conservarse mientras su componente siga montado, pero no se reconstruyen a partir de esas claves al recargar. `hasDraft` inspecciona formularios con `data-panel-draft`. Los modales actuales se pueden cerrar sin confirmación.
 
 ### UI y estilos
 
@@ -116,8 +116,32 @@ El buscador ignora tildes y mayúsculas. El texto escrito filtra la lista. Selec
 5. [EmptyState](../resources/js/components/Tables/EmptyState.tsx) recibe `columns`, `icon` y `message`. Ajusta el número de columnas si cambia la tabla. Distingue entre catálogo vacío y búsqueda sin coincidencias.
 6. [TableFooter](../resources/js/components/Tables/TableFooter.tsx) recibe `visible`, `total`, `singular` y `plural`. Actualmente muestra un intervalo que empieza en 1. Si implementas paginación real, añade el desplazamiento y los metadatos del servidor.
 
+## Empleados
+
+Las tarjetas de Organización abren [Empleados](../resources/js/pages/organization/employees/Index.tsx). El [formulario](../resources/js/pages/organization/employees/EmployeeDialog.tsx) usa PhotoUpload para recortar en 1:1 y optimizar la foto opcional a WebP de hasta 1024 × 1024 px y 2 MB. El [servidor](../modules/organization/requests/employees/save.go) comprueba el archivo y normaliza nombres y correo. La tabla muestra una foto privada o el icono de usuario. Hasta implementar asignaciones, cada empleado figura sin asignación vigente. Los filtros permanecen deshabilitados.
+
+Editar solicita los datos personales de un solo empleado mediante [la ruta de edición](../modules/organization/handlers/employees/edit.go) y abre el mismo formulario. Al guardar se puede conservar, reemplazar o quitar la foto. [La actualización](../modules/organization/services/employees/update.go) conserva el archivo anterior si falla la escritura.
+
+## Puestos
+
+[Puestos organizacionales](../resources/js/pages/organization/positions/Index.tsx) recibe el catálogo de puestos, empresas, sedes, cargos y áreas habilitadas por sede. El [modal](../resources/js/pages/organization/positions/PositionDialog.tsx) permite crear de 1 a 100 plazas o editar una sola. La vista previa omite los números utilizados en la misma ubicación base. El [servicio](../modules/organization/services/positions/save.go) vuelve a calcular la lista antes de guardar el lote y su auditoría en una transacción.
+
+La empresa y sede base indican la ubicación. La cobertura determina qué puede supervisar cada puesto. En una empresa cubierta, omitir las sedes incluye todas las actuales y futuras. Todo el grupo incluye también empresas futuras. La [validación](../modules/organization/services/positions/validation.go) comprueba que el superior cubra a sus subordinados y que no haya ciclos. Hasta integrar asignaciones, las plazas activas se muestran como vacantes. Los filtros del listado siguen pendientes.
+
+## Cargos
+
+La tarjeta Cargos abre [el catálogo](../resources/js/pages/organization/jobtitles/Index.tsx) en la pestaña interna `organization/jobtitles/Index`. El [listado](../modules/organization/handlers/jobtitles/index.go) entrega `jobTitles` y `areas` con departamentos. Los indicadores cuentan el catálogo completo. El buscador y los filtros de área y estado se aplican en el cliente.
+
+[Nuevo cargo y Editar](../resources/js/pages/organization/jobtitles/JobTitleDialog.tsx) comparten un modal lateral. Cambiar de área limpia el departamento opcional. Las opciones inactivas se identifican y siguen disponibles en el catálogo. La [validación](../modules/organization/requests/jobtitles/save.go) comprueba la pertenencia, normaliza el nombre y da formato a la descripción. La [migración](../modules/organization/database/migrations/2026_12_22_120000_create_cargos_table.go) impide duplicar nombres en la misma área y departamento, incluso sin departamento.
+
 ## Áreas y departamentos
 
 [Áreas](../resources/js/pages/organization/areas/Index.tsx) filtra por nombre sin distinguir tildes ni mayúsculas. El botón Buscar selecciona la primera coincidencia. [AreaDialog](../resources/js/pages/organization/areas/AreaDialog.tsx) usa el mismo panel para crear y editar. Al guardar se limpia la búsqueda y se selecciona el registro guardado. Los indicadores incluyen todas las áreas.
 
 [DepartmentDialog](../resources/js/pages/organization/areas/DepartmentDialog.tsx) muestra el área en modo de solo lectura y permite crear o editar un departamento. Al guardar se mantienen la búsqueda y la selección. El indicador global y los contadores por área incluyen los departamentos inactivos. Desactivar el área conserva el estado individual de sus departamentos.
+
+## Ficha de sede
+
+El enlace Ver abre [Show](../resources/js/pages/organization/branches/Show.tsx). En [tabs.ts](../resources/js/components/Panel/tabs.ts), `branchTab(id)` distingue las instancias de `organization/branches/Show` con el ID de cada sede. `tabInfo` reconstruye la URL a partir del ID. La etiqueta se actualiza al visitar la ficha y se conserva por sesión del panel. [BranchTabs](../resources/js/pages/organization/branches/BranchTabs.tsx) permite alternar General y Configuración en una misma ficha. Personal sigue deshabilitada. [BranchGeneral](../resources/js/pages/organization/branches/BranchGeneral.tsx) muestra la fecha en horario colombiano. El modal de edición es el mismo del listado.
+
+[BranchSettings](../resources/js/pages/organization/branches/BranchSettings.tsx) muestra los interruptores disponibles y mantiene bloqueados los vínculos con catálogos inactivos. El resumen muestra la selección efectiva antes de guardar. Descartar cambios recupera los valores recibidos. La navegación de Inertia y la recarga advierten si hay cambios pendientes.
