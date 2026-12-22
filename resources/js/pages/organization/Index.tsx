@@ -52,7 +52,12 @@ const sectionsFor = (totalCompanies: number, totalBrands: number, totalBranches:
             count: totalEmployees,
             href: tabs['organization/employees/Index'].url,
         },
-        { title: 'Asignaciones', description: 'Ocupación de puestos laborales', icon: 'hierarchy' },
+        {
+            title: 'Asignaciones',
+            description: 'Ocupación de puestos laborales',
+            icon: 'hierarchy',
+            href: tabs['organization/assignments/Index'].url,
+        },
         { title: 'Organigrama', description: 'Estructura y jerarquía empresarial', icon: 'hierarchy' },
     ] as const;
 

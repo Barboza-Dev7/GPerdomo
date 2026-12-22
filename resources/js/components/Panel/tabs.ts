@@ -43,19 +43,31 @@ export const tabs = {
         icon: 'team',
         internal: true,
     },
+    'organization/assignments/Index': {
+        label: 'Asignaciones',
+        url: '/organizacion/asignaciones',
+        icon: 'hierarchy',
+        internal: true,
+    },
     Profile: { label: 'Mi perfil', url: '/profile', icon: 'user', internal: true },
 } as const;
 
 type StaticTab = keyof typeof tabs;
 type BranchTab = `organization/branches/Show:${number}`;
-export type Tab = StaticTab | BranchTab;
+type HistoryTab = `organization/assignments/History:${number}`;
+export type Tab = StaticTab | BranchTab | HistoryTab;
 export const modules = (Object.keys(tabs) as StaticTab[]).filter((id) => !('internal' in tabs[id]));
 
 export function branchTab(id: number): BranchTab {
     return `organization/branches/Show:${id}`;
 }
 
-export function pageTab(component: string, branch?: { id: number }): Tab {
+export function historyTab(id: number): HistoryTab {
+    return `organization/assignments/History:${id}`;
+}
+
+export function pageTab(component: string, branch?: { id: number }, employee?: { id: number }): Tab {
+    if (component === 'organization/assignments/History' && employee) return historyTab(employee.id);
     if (component === 'organization/branches/Show' && branch) return branchTab(branch.id);
     return component as StaticTab;
 }
@@ -64,7 +76,19 @@ function isBranchTab(id: string): id is BranchTab {
     return /^organization\/branches\/Show:[1-9]\d*$/.test(id);
 }
 
+function isHistoryTab(id: string): id is HistoryTab {
+    return /^organization\/assignments\/History:[1-9]\d*$/.test(id);
+}
+
 export function tabInfo(id: Tab, labels: Record<string, string> = {}) {
+    if (isHistoryTab(id)) {
+        const employee = id.split(':')[1];
+        return {
+            label: labels[id] ?? 'Historial ' + employee,
+            url: tabs['organization/employees/Index'].url + '/' + employee + '/asignaciones',
+            icon: 'hierarchy' as const,
+        };
+    }
     if (!isBranchTab(id)) return tabs[id];
     const number = id.split(':')[1];
     return {
@@ -83,7 +107,10 @@ export function restoreTabs(saved: unknown, active: Tab): Tab[] {
     const previous = Array.isArray(saved)
         ? saved
               .map((id: unknown) => (typeof id === 'string' && Object.hasOwn(previousKeys, id) ? previousKeys[id] : id))
-              .filter((id): id is Tab => typeof id === 'string' && (Object.hasOwn(tabs, id) || isBranchTab(id)))
+              .filter(
+                  (id): id is Tab =>
+                      typeof id === 'string' && (Object.hasOwn(tabs, id) || isBranchTab(id) || isHistoryTab(id)),
+              )
         : [];
     return [...new Set<Tab>(['Dashboard', ...previous, active])];
 }

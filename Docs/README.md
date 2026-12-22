@@ -10,6 +10,7 @@ Busca la tarea con **Ctrl + F**. Los enlaces apuntan a los archivos del reposito
 | Consultar nombres, idioma, componentes y criterios de desarrollo | [Convenciones](convenciones.md) |
 | Conectar otro módulo, por ejemplo Inventario | [Crear un módulo](modulos.md) |
 | Agregar un recurso dentro de Organización o un campo a uno existente | [Recetas de implementación](recetas.md) |
+| Entender la ocupación de puestos, traslados, apoyos, encargos y ausencias | [Asignaciones laborales y movimientos entre sedes](asignaciones.md) |
 | Entender las rutas, los handlers, requests, servicios y tablas | [Backend y contratos](backend.md) |
 | Crear una vista, una pestaña, una tabla o un formulario | [Frontend y componentes](frontend.md) |
 | Crear el administrador, revisar el login o guardar un archivo privado | [Sesiones y archivos](acceso-y-archivos.md) |

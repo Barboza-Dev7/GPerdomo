@@ -14,13 +14,24 @@ interface Props {
 export default function AppLayout({ children }: Props) {
     const {
         component,
-        props: { userName, panelKey, branch },
-    } = usePage<{ userName: string; panelKey: string; branch?: { id: number; name: string } }>();
+        props: { userName, panelKey, branch, employee },
+    } = usePage<{
+        userName: string;
+        panelKey: string;
+        branch?: { id: number; name: string };
+        employee?: { id: number; name: string };
+    }>();
     return (
         <Panel
             key={panelKey}
-            active={pageTab(component, branch)}
-            branchName={component === 'organization/branches/Show' ? branch?.name : undefined}
+            active={pageTab(component, branch, employee)}
+            tabLabel={
+                component === 'organization/assignments/History' && employee
+                    ? 'Historial · ' + employee.name
+                    : component === 'organization/branches/Show'
+                      ? branch?.name
+                      : undefined
+            }
             userName={userName}
             panelKey={panelKey}
         >
@@ -31,13 +42,13 @@ export default function AppLayout({ children }: Props) {
 
 interface PanelProps extends Props {
     active: Tab;
-    branchName?: string;
+    tabLabel?: string;
     userName: string;
     panelKey: string;
 }
 
-function Panel({ children, active, branchName, userName, panelKey }: PanelProps) {
-    const controls = useTabs(active, panelKey, branchName);
+function Panel({ children, active, tabLabel, userName, panelKey }: PanelProps) {
+    const controls = useTabs(active, panelKey, tabLabel);
     const [expanded, setExpanded] = useState(false);
     const toggle = () => setExpanded(!expanded);
 

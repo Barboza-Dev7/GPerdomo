@@ -6,11 +6,13 @@ import (
 	"go.laravel.com/routing"
 
 	"app/modules/organization/handlers/areas"
+	"app/modules/organization/handlers/assignments"
 	"app/modules/organization/handlers/branches"
 	"app/modules/organization/handlers/branchsettings"
 	"app/modules/organization/handlers/brands"
 	"app/modules/organization/handlers/companies"
 	"app/modules/organization/handlers/departments"
+	"app/modules/organization/handlers/employeeassignments"
 	"app/modules/organization/handlers/employeephotos"
 	"app/modules/organization/handlers/employees"
 	"app/modules/organization/handlers/jobtitles"
@@ -23,6 +25,8 @@ import (
 func Web(route *routing.Router, cfg *config.Config) {
 	route.Middleware(auth.Authenticate{}).Group(func(route *routing.Router) {
 		route.Get("/organizacion", organization.Index).Name("organization.index")
+		route.Get("/organizacion/asignaciones", assignments.Index).Name("organization.assignments.index")
+		route.Get("/organizacion/empleados/{employee}/asignaciones", employeeassignments.Index).Name("organization.employees.assignments.index")
 		route.Get("/organizacion/empleados", employees.Index).Name("organization.employees.index")
 		route.Post("/organizacion/empleados", employees.Store).Name("organization.employees.store")
 		route.Get("/organizacion/empleados/{employee}/editar", employees.Edit).Name("organization.employees.edit")

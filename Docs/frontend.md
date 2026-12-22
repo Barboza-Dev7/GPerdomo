@@ -116,6 +116,10 @@ El buscador ignora tildes y mayúsculas. El texto escrito filtra la lista. Selec
 5. [EmptyState](../resources/js/components/Tables/EmptyState.tsx) recibe `columns`, `icon` y `message`. Ajusta el número de columnas si cambia la tabla. Distingue entre catálogo vacío y búsqueda sin coincidencias.
 6. [TableFooter](../resources/js/components/Tables/TableFooter.tsx) recibe `visible`, `total`, `singular` y `plural`. Actualmente muestra un intervalo que empieza en 1. Si implementas paginación real, añade el desplazamiento y los metadatos del servidor.
 
+## Asignaciones laborales
+
+[Asignaciones](../resources/js/pages/organization/assignments/Index.tsx) y Empleados comparten [indicadores y tabla](../resources/js/pages/organization/employees/EmployeeRoster.tsx). Se busca por nombre o documento y se filtra por cantidad de asignaciones vigentes. Los indicadores representan el total sin filtrar. Ver historial abre una pestaña independiente con la clave `organization/assignments/History:{id}`. Mientras no exista la tabla de asignaciones, el historial queda vacío y Nueva asignación permanece deshabilitado. Consulta el [diseño funcional](asignaciones.md).
+
 ## Empleados
 
 Las tarjetas de Organización abren [Empleados](../resources/js/pages/organization/employees/Index.tsx). El [formulario](../resources/js/pages/organization/employees/EmployeeDialog.tsx) usa PhotoUpload para recortar en 1:1 y optimizar la foto opcional a WebP de hasta 1024 × 1024 px y 2 MB. El [servidor](../modules/organization/requests/employees/save.go) comprueba el archivo y normaliza nombres y correo. La tabla muestra una foto privada o el icono de usuario. Hasta implementar asignaciones, cada empleado figura sin asignación vigente. Los filtros permanecen deshabilitados.

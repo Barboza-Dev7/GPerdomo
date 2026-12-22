@@ -10,18 +10,20 @@ function readTabs(key: string, active: Tab) {
     }
 }
 
-export function useTabs(active: Tab, panelKey: string, branchName?: string) {
+export function useTabs(active: Tab, panelKey: string, tabLabel?: string) {
     const key = 'gp:panel-tabs:' + panelKey;
     const [open, setOpen] = useState<Tab[]>(() => readTabs(key, active));
     const [labels, setLabels] = useState<Record<string, string>>(() => {
         try {
             const saved = JSON.parse(sessionStorage.getItem(key + ':labels') ?? '{}');
-            return Object.fromEntries(open.filter((id) => typeof saved?.[id] === 'string').map((id) => [id, saved[id]]));
+            return Object.fromEntries(
+                open.filter((id) => typeof saved?.[id] === 'string').map((id) => [id, saved[id]]),
+            );
         } catch {
             return {};
         }
     });
-    if (branchName && labels[active] !== branchName) setLabels({ ...labels, [active]: branchName });
+    if (tabLabel && labels[active] !== tabLabel) setLabels({ ...labels, [active]: tabLabel });
     const [pending, setPending] = useState<Tab | null>(null);
     const [failed, setFailed] = useState<Tab | null>(null);
 
@@ -71,7 +73,15 @@ export function useTabs(active: Tab, panelKey: string, branchName?: string) {
                 onNetworkError: fail,
                 onHttpException: fail,
                 onSuccess: (page) => {
-                    if (closing && pageTab(page.component, page.props.branch as { id: number } | undefined) === id) remove(closing);
+                    if (
+                        closing &&
+                        pageTab(
+                            page.component,
+                            page.props.branch as { id: number } | undefined,
+                            page.props.employee as { id: number } | undefined,
+                        ) === id
+                    )
+                        remove(closing);
                     requestAnimationFrame(() => document.getElementById('tab-' + id)?.focus());
                 },
                 onFinish: () => setPending(null),
