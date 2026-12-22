@@ -75,6 +75,7 @@ export default function EmployeePicker({
             {options.map((e) => (
                 <Link
                     key={e.id}
+                    onSuccess={onClose}
                     className="block border-b border-border py-4 hover:text-link"
                     href={tabInfo(historyTab(e.id)).url + '?nueva=true&puesto=' + (position?.id ?? 0)}
                 >

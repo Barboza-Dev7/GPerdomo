@@ -53,13 +53,15 @@ Consulta [Convenciones](convenciones.md) para nombres, compatibilidad con la bas
 
 | Área | Implementado | Pendiente o de ejemplo |
 | --- | --- | --- |
-| Organización | Totales de Empresas, Marcas y Sedes en PostgreSQL | Empleados tiene una cantidad fija. Hay tarjetas de recursos aún sin ruta. |
-| Empresas | Listado, creación, edición, estado, logo y número de sedes | El listado se muestra sin búsqueda ni filtro de estado. Los indicadores de marcas, empleados y puestos son provisionales. |
+| Organización | Totales de Empresas, Marcas, Sedes y Empleados en PostgreSQL | Organigrama conserva su ruta autenticada y su tarjeta sin enlace. |
+| Empresas | Listado, creación, edición, estado, logo y número de sedes | El listado se muestra sin búsqueda ni filtro de estado. Los indicadores de marcas y empleados muestran cero fijo. La tabla consulta puestos y ocupación por cobertura. |
 | Áreas | Catálogo global, búsqueda local, creación, edición y estado | La asociación con cada sede se configura en su ficha. |
 | Departamentos | Creación, edición y estado dentro del área seleccionada | El nombre es único por área. La edición conserva el área original. |
 | Marcas | Listado, creación, edición, estado, logo y filtros locales | El filtrado trabaja sobre el listado completo. |
-| Sedes | [Listado, creación y edición](../resources/js/pages/organization/branches/Index.tsx), ubicación y foto privada | [Ficha General](../resources/js/pages/organization/branches/Show.tsx) disponible. Configuración administra `sede_area` y `sede_marca`. Personal sigue pendiente. |
-| Los tres recursos | Lectura y escritura autenticadas | Sin eliminación definitiva, paginación de servidor ni permisos diferenciados por rol. |
+| Sedes | [Listado, creación y edición](../resources/js/pages/organization/branches/Index.tsx), ubicación y foto privada | [Ficha General](../resources/js/pages/organization/branches/Show.tsx) disponible. Configuración administra `sede_area` y `sede_marca`. Personal muestra plazas, ocupación, cobertura y apoyos. |
+| Cargos y puestos | Catálogo, plazas, jerarquía, cobertura, reservas y ficha por puesto | Revisar desactivación de catálogos con ocupación vigente. |
+| Empleados y asignaciones | Perfil, vinculación, periodos y movimientos | Acceso al sistema es una vista previa. Ver [hallazgos de la auditoría](auditoria-organizacion.md). |
+| Organización en conjunto | Lectura y escritura autenticadas | Sin paginación de servidor ni permisos diferenciados por rol. |
 | Panel | Restaura las pestañas y conserva páginas montadas al cambiar de pestaña | La protección de borradores depende de cada formulario. El cierre de los modales actuales puede descartar cambios. |
 
 Estos límites describen el código revisado. Al implementar una de estas capacidades actualiza la tabla y sus pruebas.

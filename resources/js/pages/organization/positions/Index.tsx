@@ -1,3 +1,4 @@
+import { usePanelEntry } from '../../../components/Panel/usePanelEntry';
 import { Link } from '@inertiajs/react';
 import { positionTab, tabInfo } from '../../../components/Panel/tabs';
 import { useScope } from '../assignments/ScopeFilters';
@@ -19,15 +20,16 @@ import AppLayout from '../../../layouts/AppLayout';
 
 const control = 'h-[2.8em] rounded-[0.75em] border border-border bg-surface px-[0.8em]';
 
-export default function Index({
-    catalog,
-    employees = [],
-    company,
-}: {
+interface Props {
     company?: number;
     catalog: Catalog;
     employees?: Employee[];
-}) {
+}
+export default function Index(props: Props) {
+    const key = usePanelEntry(props.company ? String(props.company) : '');
+    return <List key={key} {...props} />;
+}
+function List({ catalog, employees = [], company }: Props) {
     const [pick, setPick] = useState<Position>();
     const scope = useScope(catalog, company);
     const [search, setSearch] = useState('');

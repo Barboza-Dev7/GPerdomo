@@ -32,13 +32,14 @@ Las rutas de esta sección parten de [resources/js/components](../resources/js/c
 | [Header](../resources/js/components/Panel/Header.tsx) | Barra superior y controles de navegación. |
 | [AccountMenu](../resources/js/components/Panel/AccountMenu.tsx) | Perfil y cierre de sesión. |
 | [ModuleSearch](../resources/js/components/Panel/ModuleSearch.tsx) | Buscar módulos. Para buscar filas usa `TableToolbar`. |
+| [usePanelEntry](../resources/js/components/Panel/usePanelEntry.ts) | Aplica el destino de un enlace a una vista ya montada. Distingue la reactivación de una pestaña de una actualización de sus datos. |
 | [TabBar](../resources/js/components/Panel/TabBar.tsx) | Barra, selección y cierre de pestañas. |
 | [useTabs](../resources/js/components/Panel/useTabs.ts) | Visitas, pestaña pendiente, errores, foco y persistencia. |
 | [tabs](../resources/js/components/Panel/tabs.ts) | Registro, pestañas internas, restauración y detección de borradores. |
 
 `internal: true` permite abrir una pantalla sin agregarla al menú de módulos. Para entrar desde Organización añade un enlace en [su Index](../resources/js/pages/organization/Index.tsx). La lista de claves abiertas vive en `sessionStorage` bajo `gp:panel-tabs:<panelKey>`. La restauración incluye Dashboard y la vista activa, descarta claves desconocidas y traduce claves antiguas mediante `previousKeys`. Si renombras una página, revisa también ese mapa.
 
-Se guardan las claves de pestañas y los nombres de las sedes abiertas. Los valores locales de un formulario o filtro pueden conservarse mientras su componente siga montado, pero no se reconstruyen a partir de esas claves al recargar. `hasDraft` inspecciona formularios con `data-panel-draft`. Los modales actuales se pueden cerrar sin confirmación.
+Se guardan las claves y las etiquetas de las pestañas abiertas. Al cerrar la pestaña activa, `useTabs` comprueba la clave de destino con los datos de sede, empleado o detalle del puesto. `Workspace` comunica qué página está visible mediante `PanelActive`. Puestos y Asignaciones usan la empresa de destino para reinicializar los filtros. La ficha del empleado utiliza la sección o la solicitud de alta con su puesto. Véanse las [pruebas de navegación](../tests/frontend/organization/Audit.test.tsx). Los valores locales de un formulario o filtro pueden conservarse mientras su componente siga montado, pero no se reconstruyen a partir de esas claves al recargar. `hasDraft` inspecciona formularios con `data-panel-draft`. Los modales actuales se pueden cerrar sin confirmación.
 
 ### UI y estilos
 

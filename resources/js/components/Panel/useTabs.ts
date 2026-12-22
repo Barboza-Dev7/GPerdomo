@@ -79,6 +79,7 @@ export function useTabs(active: Tab, panelKey: string, tabLabel?: string) {
                             page.component,
                             page.props.branch as { id: number } | undefined,
                             page.props.employee as { id: number } | undefined,
+                            page.props.detail as { id: number } | undefined,
                         ) === id
                     )
                         remove(closing);

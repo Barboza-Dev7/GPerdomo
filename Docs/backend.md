@@ -124,6 +124,8 @@ Si añades otra restricción única, revisa `saveResponse`. Empresas y Marcas as
 
 ## Migraciones y modelos
 
+La [auditoría de Organización](auditoria-organizacion.md) detalla las claves foráneas de las 18 tablas, las restricciones comprobadas y los casos de desactivación. Las [reglas de asignaciones](asignaciones.md) describen los periodos y la cobertura. Al modificar consultas de ocupación, conserva la fecha de Bogotá, el último día inclusivo de asignación y el retiro exclusivo de la vinculación.
+
 Los cambios de esquema son progresivos. Añade una migración posterior cuando la original ya esté aplicada. Usa [el registro del módulo](../modules/organization/database/migrations/migrations.go) y conserva el identificador de cada migración histórica aunque cambie el nombre del archivo Go.
 
 | Cambio | Qué revisar |

@@ -36,5 +36,10 @@
 - [x] Mostrar Acceso al sistema como vista previa sin envío ni consulta de cuentas. Editar cargo informa que la consulta de roles está pendiente.
 - [ ] Integrar roles predeterminados del cargo, permisos de lectura y escritura, visibilidad de tarjetas, alcance por empresa, sede y empleado. En PHP se resuelven con políticas y AccesoPorAlcance.
 - [ ] Definir si se bloquea la cuenta al retirar la vinculación o al desactivar el perfil. En PHP se llama a bloquearPorBaja al desactivar. En Go ambos pasos son independientes y ninguno modifica la cuenta.
-- [ ] Verificar el recorrido completo en una sesión autenticada de navegador y probar concurrencia con dos conexiones independientes. Las pruebas HTTP automatizadas usan solicitudes sucesivas.
+- [x] Reproducir y corregir tres fallos de reutilización de pestañas. Consultar la [auditoría de Organización](auditoria-organizacion.md).
+- [x] Probar la contención de vinculaciones, asignaciones y ausencias desde dos conexiones PostgreSQL independientes y la recuperación después de revertir la transacción.
+- [ ] Probar dos escrituras que compitan por confirmar la misma plaza libre y verificar el resultado persistido.
+- [ ] Verificar el recorrido completo en una sesión autenticada de navegador.
+- [ ] Alinear la fecha efectiva al editar la temporalidad de periodos que comienzan hoy o después.
+- [ ] Definir el tratamiento de desactivaciones con personal vigente y reservas futuras.
 - [ ] Antes de abrir a más perfiles, delimitar acceso a los motivos de ausencia y a las operaciones laborales. Actualmente se aplica la autenticación general del módulo.

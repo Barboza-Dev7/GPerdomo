@@ -23,6 +23,8 @@ La CLI `laravel` admite los comandos de aplicación equivalentes, por ejemplo `l
 
 ## Elegir qué probar
 
+La [auditoría de Organización](auditoria-organizacion.md) incluye comandos para repetir las pruebas de navegación, desactivación, fecha efectiva, concurrencia y volumen. Las pruebas de caracterización registran el comportamiento actual, incluidos los casos pendientes de corrección.
+
 ```sh
 # Todo el proyecto
 go test ./...

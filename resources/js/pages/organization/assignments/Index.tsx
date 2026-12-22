@@ -1,3 +1,4 @@
+import { usePanelEntry } from '../../../components/Panel/usePanelEntry';
 import { useScope } from '../assignments/ScopeFilters';
 import type { Catalog } from '../positions/types';
 import EmployeePicker from './EmployeePicker';
@@ -16,15 +17,16 @@ function normalize(value: string) {
     return value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
 }
 
-export default function Index({
-    employees,
-    catalog,
-    company,
-}: {
+interface Props {
     company?: number;
     employees: Employee[];
     catalog?: Catalog;
-}) {
+}
+export default function Index(props: Props) {
+    const key = usePanelEntry(props.company ? String(props.company) : '');
+    return <List key={key} {...props} />;
+}
+function List({ employees, catalog, company }: Props) {
     const scope = useScope(catalog, company);
     const [creating, setCreating] = useState(false);
     const [search, setSearch] = useState('');

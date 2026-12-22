@@ -2,7 +2,7 @@
 
 Busca la tarea con **Ctrl + F**. Los enlaces apuntan a los archivos del repositorio. Si estás en un editor, abre la ruta desde la raíz respetando mayúsculas y minúsculas.
 
-[Checklist de asignaciones y comparación con PHP](asignaciones-checklist.md)
+[Auditoría de Organización y pendientes de cierre](auditoria-organizacion.md) · [Checklist de asignaciones y comparación con PHP](asignaciones-checklist.md)
 
 ## Guías por tarea
 

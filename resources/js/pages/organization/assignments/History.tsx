@@ -1,3 +1,4 @@
+import { usePanelEntry } from '../../../components/Panel/usePanelEntry';
 import { DetailSections, panel, Properties } from '../DetailSections';
 import AccessPreview from '../employees/AccessPreview';
 import { positionTab, tabInfo } from '../../../components/Panel/tabs';
@@ -35,7 +36,12 @@ interface Props {
     position?: number;
 }
 const small = 'rounded-lg border border-border px-3 py-1.5 text-sm hover:bg-primary-soft hover:text-link';
-export default function History({ employee, history, catalog, create, position, section, profile, nodes = [] }: Props) {
+export default function History(props: Props) {
+    const target = props.create ? 'new-' + (props.position ?? 0) : (props.section ?? '');
+    const key = usePanelEntry(target);
+    return <EmployeeProfile key={key} {...props} />;
+}
+function EmployeeProfile({ employee, history, catalog, create, position, section, profile, nodes = [] }: Props) {
     const [current, setCurrent] = useState(section === 'general' && !create ? 'General' : 'Asignaciones laborales');
     const fromEmployees = section === 'general';
     const { jobs, periods, movements, today } = history;
