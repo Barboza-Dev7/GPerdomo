@@ -9,7 +9,15 @@ import (
 	"app/modules/organization/models"
 )
 
+type Reservation struct {
+	ID      int64  `json:"-"`
+	Start   string `json:"start"`
+	End     string `json:"end"`
+	Name    string `json:"name"`
+	Current bool   `json:"current"`
+}
 type Record struct {
+	Reservations []Reservation `json:"reservations,omitempty"`
 	models.Position
 	Companies []int64 `json:"companies"`
 	Branches  []int64 `json:"branches"`
@@ -96,4 +104,27 @@ func Load(ctx context.Context) (Catalog, error) {
 	}
 	c.BranchAreas, err = db.Select[BranchArea](ctx, "SELECT sede_id,area_id FROM sede_area WHERE activo")
 	return c, err
+}
+func WithReservations(ctx context.Context) (Catalog, error) {
+	c, err := Load(ctx)
+	if err != nil {
+		return c, err
+	}
+	byID := map[int64]*Record{}
+	for i := range c.Positions {
+		byID[c.Positions[i].ID] = &c.Positions[i]
+	}
+	reservations, err := db.Select[Reservation](ctx, `SELECT a.puesto_id AS id,a.fecha_inicio::text AS start,coalesce(a.fecha_fin::text,'') AS "end",e.nombres||' '||e.apellidos AS name,
+a.fecha_inicio<=(now() AT TIME ZONE 'America/Bogota')::date AS "current"
+FROM asignaciones a JOIN empleados e ON e.id=a.empleado_id AND e.activo WHERE a.activo AND (a.fecha_fin IS NULL OR a.fecha_fin>=(now() AT TIME ZONE 'America/Bogota')::date) ORDER BY a.fecha_inicio`)
+	if err != nil {
+		return c, err
+	}
+	for _, r := range reservations {
+		if p := byID[r.ID]; p != nil {
+			p.Reservations = append(p.Reservations, r)
+		}
+	}
+
+	return c, nil
 }

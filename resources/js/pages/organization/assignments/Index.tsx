@@ -1,3 +1,6 @@
+import { useScope } from '../assignments/ScopeFilters';
+import type { Catalog } from '../positions/types';
+import EmployeePicker from './EmployeePicker';
 import { Link } from '@inertiajs/react';
 import { useState } from 'react';
 import { historyTab, tabInfo } from '../../../components/Panel/tabs';
@@ -13,11 +16,14 @@ function normalize(value: string) {
     return value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
 }
 
-export default function Index({ employees }: { employees: Employee[] }) {
+export default function Index({ employees, catalog }: { employees: Employee[]; catalog?: Catalog }) {
+    const scope = useScope(catalog);
+    const [creating, setCreating] = useState(false);
     const [search, setSearch] = useState('');
     const [status, setStatus] = useState('');
     const query = normalize(search);
     const visible = employees.filter((e) => {
+        if (!scope.employee(e)) return false;
         if (status === 'assigned' && !e.current_assignments) return false;
         if (status === 'unassigned' && e.current_assignments) return false;
         if (status === 'multiple' && e.current_assignments < 2) return false;
@@ -53,6 +59,7 @@ export default function Index({ employees }: { employees: Employee[] }) {
                 <option value="unassigned">Sin asignación vigente</option>
                 <option value="multiple">Con varias asignaciones</option>
             </select>
+            <div className="flex w-full flex-wrap gap-2">{scope.controls}</div>
         </div>
     );
     return (
@@ -63,7 +70,7 @@ export default function Index({ employees }: { employees: Employee[] }) {
                 action={
                     <Button
                         variant="primary"
-                        disabled
+                        onClick={() => setCreating(true)}
                         className="flex items-center gap-2 text-[0.9em] font-bold disabled:cursor-default!"
                     >
                         <Icon name="plus" className="size-[1.25em]" />
@@ -71,6 +78,7 @@ export default function Index({ employees }: { employees: Employee[] }) {
                     </Button>
                 }
             />
+            {creating && <EmployeePicker employees={employees} onClose={() => setCreating(false)} />}
             <EmployeeSummary employees={employees} />
             <EmployeeTable
                 employees={visible}

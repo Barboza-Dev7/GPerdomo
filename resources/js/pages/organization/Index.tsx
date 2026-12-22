@@ -58,7 +58,11 @@ const sectionsFor = (totalCompanies: number, totalBrands: number, totalBranches:
             icon: 'hierarchy',
             href: tabs['organization/assignments/Index'].url,
         },
-        { title: 'Organigrama', description: 'Estructura y jerarquía empresarial', icon: 'hierarchy' },
+        {
+            title: 'Organigrama',
+            description: 'Estructura y jerarquía empresarial',
+            icon: 'hierarchy',
+        },
     ] as const;
 
 const card =
@@ -131,7 +135,9 @@ export default function Index({
                             </h3>
                             <p className="mt-[0.15em] text-[0.925em] leading-snug text-muted">{section.description}</p>
                         </div>
-                        <Icon name="chevron" className="ml-auto size-[0.9em] shrink-0 -rotate-90 text-muted" />
+                        {'href' in section && (
+                            <Icon name="chevron" className="ml-auto size-[0.9em] shrink-0 -rotate-90 text-muted" />
+                        )}
                     </li>
                 ))}
             </ul>

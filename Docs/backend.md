@@ -12,6 +12,8 @@ Todas las rutas se definen en [routes/web.go del módulo](../modules/organizatio
 | GET `/organizacion/cargos` | `organization.jobtitles.index` | `jobtitles.Index` |
 | GET `/organizacion/puestos` | `organization.positions.index` | `positions.Index` |
 | GET `/organizacion/empleados` | `organization.employees.index` | `employees.Index` |
+| GET `/organizacion/organigrama` | `organization.chart.index` | `chart.Index` |
+| POST y PUT bajo `/organizacion/empleados/{employee}` | [Operaciones laborales](asignaciones.md#6-pantallas-y-rutas) | `employeeassignments.Store` |
 | GET `/organizacion/asignaciones` | `organization.assignments.index` | `assignments.Index` |
 | GET `/organizacion/empleados/{employee}/asignaciones` | `organization.employees.assignments.index` | `employeeassignments.Index` |
 | POST `/organizacion/empleados` | `organization.employees.store` | `employees.Store` |

@@ -28,6 +28,9 @@ func validate(r *web.Request, form *requests.Save) *web.Response {
 
 func saveResponse(err error) *web.Response {
 	if err != nil {
+		if err == employees.ErrEmployment {
+			return web.Invalid("active", err.Error())
+		}
 		if db.IsUniqueViolation(err) {
 			return web.Invalid("document_number", "Ya existe un empleado con ese tipo y número de documento.")
 		}

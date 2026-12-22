@@ -1,3 +1,6 @@
+import { useScope } from '../assignments/ScopeFilters';
+import EmployeePicker from '../assignments/EmployeePicker';
+import type { Employee } from '../employees/types';
 import { useState } from 'react';
 import EditButton from '../../../components/Tables/EditButton';
 import StatusBadge from '../../../components/Tables/StatusBadge';
@@ -14,36 +17,22 @@ import AppLayout from '../../../layouts/AppLayout';
 
 const control = 'h-[2.8em] rounded-[0.75em] border border-border bg-surface px-[0.8em]';
 
-function PositionFilters() {
-    return (
-        <fieldset disabled aria-label="Filtros de puestos" className="mb-[1.8em] min-w-0 space-y-[0.9em] text-[0.84em]">
-            <label className={`${control} flex items-center gap-[0.7em]`}>
-                <Icon name="search" className="size-[1.25em] shrink-0" />
-                <input
-                    type="search"
-                    aria-label="Nombre del puesto o del ocupante"
-                    placeholder="Nombre del puesto o del ocupante"
-                    className="min-w-0 flex-1 placeholder:text-muted"
-                />
-            </label>
-            <div className="flex flex-wrap gap-[0.7em]">
-                {['Empresa', 'Sede', 'Área', 'Departamento', 'Cargo', 'Ocupación'].map((label) => (
-                    <select key={label} aria-label={label} className={`${control} min-w-[8em] max-w-full flex-auto`}>
-                        <option value="">{label}</option>
-                    </select>
-                ))}
-                <button type="button" className={control}>
-                    Filtrar
-                </button>
-            </div>
-        </fieldset>
-    );
-}
-
-export default function Index({ catalog }: { catalog: Catalog }) {
+export default function Index({ catalog, employees = [] }: { catalog: Catalog; employees?: Employee[] }) {
+    const [pick, setPick] = useState<Position>();
+    const scope = useScope(catalog);
+    const [search, setSearch] = useState('');
+    const [state, setState] = useState('');
     const [dialog, setDialog] = useState<{ key: number; position?: Position }>({ key: 0 });
     const open = (position?: Position) => setDialog((d) => ({ key: d.key + 1, position }));
     const { positions } = catalog;
+    const occupant = (p: Position) => p.reservations?.find((r) => r.current)?.name;
+    const visible = positions.filter(
+        (p) =>
+            scope.matches(p) &&
+            (!state || state === (!p.active ? 'Inactivo' : occupant(p) ? 'Ocupado' : 'Vacante')) &&
+            (p.name + ' ' + (occupant(p) ?? '')).toLowerCase().includes(search.toLowerCase().trim()),
+    );
+    const occupied = positions.filter((p) => p.active && occupant(p)).length;
     const active = positions.filter((p) => p.active).length;
     const labels = (items: { id: number; name: string }[]) => new Map(items.map((i) => [i.id, i.name]));
     const titles = labels(catalog.job_titles);
@@ -70,15 +59,41 @@ export default function Index({ catalog }: { catalog: Catalog }) {
                 <SummaryCards
                     stats={[
                         { icon: 'hierarchy', label: 'Puestos activos', value: active },
-                        { icon: 'team', label: 'Puestos ocupados', value: 0 },
-                        { icon: 'briefcase', label: 'Puestos vacantes', value: active },
+                        { icon: 'team', label: 'Puestos ocupados', value: occupied },
+                        { icon: 'briefcase', label: 'Puestos vacantes', value: active - occupied },
                         { icon: 'info', label: 'Puestos inactivos', value: positions.length - active },
                     ]}
                 />
             </div>
             <TableContainer
                 label="Listado de puestos"
-                toolbar={<PositionFilters />}
+                toolbar={
+                    <div className="mb-6 flex flex-wrap gap-3 text-sm">
+                        <label className={control + ' flex w-full items-center gap-2'}>
+                            <Icon name="search" className="size-5" />
+                            <input
+                                type="search"
+                                className="flex-1"
+                                aria-label="Nombre del puesto o del ocupante"
+                                value={search}
+                                onChange={(e) => setSearch(e.target.value)}
+                                placeholder="Nombre del puesto o del ocupante"
+                            />
+                        </label>
+                        {scope.controls}
+                        <select
+                            className={control}
+                            aria-label="Estado"
+                            value={state}
+                            onChange={(e) => setState(e.target.value)}
+                        >
+                            <option value="">Todos los estados</option>
+                            <option>Ocupado</option>
+                            <option>Vacante</option>
+                            <option>Inactivo</option>
+                        </select>
+                    </div>
+                }
                 header={
                     <>
                         <th scope="col" className="w-1/5 rounded-l-lg">
@@ -99,15 +114,10 @@ export default function Index({ catalog }: { catalog: Catalog }) {
                     </>
                 }
                 footer={
-                    <TableFooter
-                        visible={positions.length}
-                        total={positions.length}
-                        singular="puesto"
-                        plural="puestos"
-                    />
+                    <TableFooter visible={visible.length} total={positions.length} singular="puesto" plural="puestos" />
                 }
             >
-                {positions.map((p) => (
+                {visible.map((p) => (
                     <tr key={p.id}>
                         <th scope="row" className="pl-[0.6em] wrap-anywhere">
                             {p.name}
@@ -132,19 +142,36 @@ export default function Index({ catalog }: { catalog: Catalog }) {
                             </div>
                         </td>
                         <td>{p.parent_id ? parents.get(p.parent_id) : '—'}</td>
-                        <td>—</td>
+                        <td>{occupant(p) ?? '—'}</td>
                         <td>
-                            <StatusBadge active={p.active} gender="masculine" />
+                            {p.active ? (
+                                <span className="rounded-lg bg-primary-soft px-2 py-1 text-sm font-bold text-primary">
+                                    {occupant(p) ? 'Ocupado' : 'Vacante'}
+                                </span>
+                            ) : (
+                                <StatusBadge active={false} gender="masculine" />
+                            )}
                         </td>
                         <td>
-                            <EditButton name={p.name} onClick={() => open(p)} />
+                            <EditButton name={p.name} onClick={() => open(p)} />{' '}
+                            {p.active && (
+                                <button className="mr-2 text-sm text-link hover:underline" onClick={() => setPick(p)}>
+                                    Ver y asignar
+                                </button>
+                            )}
                         </td>
                     </tr>
                 ))}
-                {!positions.length && (
-                    <EmptyState columns={7} icon="hierarchy" message="Aún no hay puestos registrados." />
-                )}
+                {!visible.length && <EmptyState columns={7} icon="hierarchy" message="No se encontraron puestos." />}
             </TableContainer>
+            {pick && (
+                <EmployeePicker
+                    catalog={catalog}
+                    position={pick}
+                    employees={employees}
+                    onClose={() => setPick(undefined)}
+                />
+            )}
             {dialog.key > 0 && <PositionDialog key={dialog.key} catalog={catalog} position={dialog.position} />}
         </div>
     );

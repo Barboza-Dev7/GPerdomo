@@ -1,0 +1,37 @@
+# Asignaciones laborales · plan y seguimiento
+
+[Reglas](asignaciones.md) · Las casillas marcadas indican trabajo realizado. La aplicación de migraciones locales corresponde al responsable del proyecto.
+
+## Comparación inicial con PHP
+
+- [x] Revisar Modules/Organizacion, rutas, vistas y formulario lateral. PHP abre la gestión desde asignaciones, perfil e historial del empleado y puestos/{puesto}/asignar. Incluye vista previa de puestos, ficha del puesto, personal de sede, organigrama y acceso de empleado.
+- [x] Identificar el punto de partida en Go. Catálogos, puestos, empleados y navegación al historial existen. Faltaban persistencia, ocupantes reales y acciones. La numeración de puestos ya tiene vista previa en el cliente.
+- [x] Documentar las reglas acordadas que amplían PHP.
+
+## Ejecución
+
+- [x] Vinculaciones laborales, retiro y reingreso.
+- [x] Asignaciones, integridad temporal y principal obligatoria.
+- [x] Alta, edición, finalización, anulación y cambio de principal.
+- [x] Traslado, reversión y auditoría.
+- [x] Integrar historial, listado, filtros, empleados y puestos.
+- [x] Personal de sede y ficha lateral de puesto con cobertura, superior, reservas y acceso a la asignación.
+- [x] Apoyos entre empresas por horas, ausencias y encargos.
+- [x] Supervisión provisional y organigrama actual. La tarjeta de Organización permanece visible sin enlace por decisión del usuario.
+- [x] Pruebas HTTP, componentes, compilación y revisión.
+- [x] Migración local ejecutada por el responsable. Las cinco tablas figuran aplicadas en el lote 11.
+
+## Posterior
+
+- [ ] Acceso de empleado, empleado_acceso_eventos y permisos por alcance.
+- [ ] Posventa, turnos y órdenes. Aprobaciones y RR. HH. cuando se soliciten.
+
+## Diferencias respecto a PHP y pruebas
+
+- [x] El historial hace de perfil laboral y se puede abrir desde Empleados. La ficha lateral sustituye la entrada independiente de asignación desde Puestos. Los cambios quedan en puesto_eventos.
+- [x] Comprobar en PostgreSQL la doble vinculación, doble ocupación, cierre que dejaría secundarias sin principal, reserva futura, cambio temporal de principal, traslado y reversión con origen ocupado.
+- [x] Comprobar apoyo entre empresas, movimientos contiguos, ausencia incompatible, cancelación, asignación de otro empleado, edición desactualizada, retiro y reingreso.
+- [x] Probar la selección inicial de empresa y puesto, la exclusión de plazas reservadas, los filtros habilitados y la navegación.
+- [ ] Ampliar paridad visual con PHP si se requiere perfil personal completo o una pantalla independiente de eventos del puesto. El detalle actual muestra reservas y ocupación.
+- [ ] Verificar el recorrido completo en una sesión autenticada de navegador y probar concurrencia con dos conexiones independientes. Las pruebas HTTP automatizadas usan solicitudes sucesivas.
+- [ ] Antes de abrir a más perfiles, delimitar acceso a los motivos de ausencia y a las operaciones laborales. Actualmente se aplica la autenticación general del módulo.

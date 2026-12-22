@@ -5,6 +5,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/modules/organization/services/employees"
+	"app/modules/organization/services/positions"
 )
 
 func Index(r *web.Request) *web.Response {
@@ -12,5 +13,11 @@ func Index(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	return inertia.Render("organization/assignments/Index", inertia.Props{"employees": rows})
+	extra, err := positions.Load(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	var filters struct {Company int64 `json:"empresa"`}
+if err:=r.QueryInto(&filters);err!=nil{return web.Fail(err)}
+return inertia.Render("organization/assignments/Index", inertia.Props{"company":filters.Company,"catalog": extra, "employees": rows})
 }

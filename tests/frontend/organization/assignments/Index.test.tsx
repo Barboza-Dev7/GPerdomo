@@ -13,6 +13,8 @@ test('searches the roster and opens a distinct history for each employee', () =>
     const employee = { id: 7, name: 'ANA DÍAZ', active: true, document_number: '001', current_assignments: 0 };
     try {
         flushSync(() => root.render(<Organization totalCompanies={0} totalBrands={0} totalBranches={0} />));
+        expect(container.textContent).toContain('Organigrama');
+        expect(container.querySelector('a[href="/organizacion/organigrama"]')).toBeNull();
         expect(container.querySelector('a[href="/organizacion/asignaciones"]')?.textContent).toBe('Asignaciones');
         flushSync(() =>
             root.render(<Index employees={[employee, { ...employee, id: 8, name: 'LUIS', document_number: '222' }]} />),
@@ -29,7 +31,15 @@ test('searches the roster and opens a distinct history for each employee', () =>
         expect(container.querySelector('tbody a')?.getAttribute('href')).toBe('/organizacion/empleados/7/asignaciones');
         search('222');
         expect(container.querySelector('tbody a')?.getAttribute('href')).toBe('/organizacion/empleados/8/asignaciones');
-        flushSync(() => root.render(<History employee={employee} />));
+        flushSync(() =>
+            root.render(
+                <History
+                    employee={employee}
+                    history={{ jobs: [], periods: [], movements: [], today: '2026-12-22' }}
+                    catalog={{ positions: [], companies: [], branches: [], branch_areas: [], job_titles: [] }}
+                />,
+            ),
+        );
         expect(container.textContent).toContain('ANA DÍAZ');
         expect(container.querySelector('header a')?.getAttribute('href')).toBe('/organizacion/asignaciones');
     } finally {

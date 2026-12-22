@@ -45,6 +45,23 @@ func Save(ctx context.Context, id, userID int64, f requests.Save) error {
 			},
 			Companies: f.Companies, Branches: f.Branches,
 		}
+		if old != nil {
+			usage, err := db.Select[struct {
+				History  bool
+				Reserved bool
+			}](ctx, `SELECT EXISTS(SELECT 1 FROM asignaciones WHERE puesto_id=?) AS history,
+EXISTS(SELECT 1 FROM asignaciones WHERE puesto_id=? AND activo AND (fecha_fin IS NULL OR fecha_fin>=(now() AT TIME ZONE 'America/Bogota')::date))
+OR EXISTS(SELECT 1 FROM encargos_temporales WHERE puesto_destino_id=? AND activo AND fin>now()) AS reserved`, id, id, id)
+			if err != nil {
+				return err
+			}
+			if usage[0].History && (!same(p.CompanyID, old.CompanyID) || !same(p.BranchID, old.BranchID) || p.JobTitleID != old.JobTitleID) {
+				return Invalid{"job_title_id", "El puesto tiene historial laboral. Conserva el cargo, la empresa y la sede base."}
+			}
+			if usage[0].Reserved && !p.Active {
+				return Invalid{"active", "Hay asignaciones o encargos vigentes o programados."}
+			}
+		}
 		if err := c.validate(p, old); err != nil {
 			return err
 		}

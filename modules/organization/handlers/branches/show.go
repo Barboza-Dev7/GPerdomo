@@ -8,6 +8,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/modules/organization/models"
+	"app/modules/organization/services/assignments"
 )
 
 func Show(r *web.Request) *web.Response {
@@ -52,11 +53,22 @@ func RenderDetail(r *web.Request, branch models.Branch, settings *Settings) *web
 		}
 		details["logo_url"] = url
 	}
+	var params struct {
+		Personal bool `json:"personal"`
+	}
+	if err := r.QueryInto(&params); err != nil {
+		return web.Fail(err)
+	}
+	staff, err := assignments.BranchStaff(r, branch.ID)
+	if err != nil {
+		return web.Fail(err)
+	}
 	row := rowFor(branch)
 	if row.PhotoURL != "" && branch.UpdatedAt != nil {
 		row.PhotoURL += "?v=" + strconv.FormatInt(branch.UpdatedAt.UnixMicro(), 10)
 	}
 	return inertia.Render("organization/branches/Show", inertia.Props{
+		"personal": params.Personal && settings == nil, "staff": staff,
 		"branch":    row,
 		"settings":  settings,
 		"createdAt": branch.CreatedAt,

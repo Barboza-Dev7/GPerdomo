@@ -18,6 +18,7 @@ export interface Employee {
     photo_version?: number;
     active: boolean;
     current_assignments: number;
+    positions?: number[];
     position?: string | null;
     job_title?: string | null;
     company?: string | null;

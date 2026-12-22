@@ -23,9 +23,9 @@ test('links to the empty positions page with creation enabled', () => {
         expect(create?.textContent).toContain('Nuevo puesto');
         expect(create?.disabled).toBe(false);
         expect(container.querySelectorAll('dl dd')).toHaveLength(4);
-        expect(container.querySelectorAll('fieldset[disabled] select')).toHaveLength(6);
+        expect(container.querySelectorAll('select:not([disabled])')).toHaveLength(7);
         expect(container.querySelectorAll('thead th')).toHaveLength(7);
-        expect(container.querySelector('tbody')?.textContent).toContain('Aún no hay puestos registrados.');
+        expect(container.querySelector('tbody')?.textContent).toContain('No se encontraron puestos.');
     } finally {
         root.unmount();
     }

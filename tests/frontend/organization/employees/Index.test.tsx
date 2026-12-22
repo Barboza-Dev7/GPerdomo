@@ -11,11 +11,18 @@ test('opens the employee catalog from both organization cards', () => {
     try {
         flushSync(() => root.render(<Organization totalCompanies={0} totalBrands={0} totalBranches={0} />));
         expect(container.querySelectorAll('a[href="/organizacion/empleados"]')).toHaveLength(2);
-        flushSync(() => root.render(<Employees employees={[]} />));
+        flushSync(() =>
+            root.render(
+                <Employees
+                    employees={[]}
+                    catalog={{ positions: [], companies: [], branches: [], job_titles: [], branch_areas: [] }}
+                />,
+            ),
+        );
         const create = container.querySelector<HTMLButtonElement>('header button');
         expect(create?.textContent).toContain('Nuevo empleado');
         expect(create?.disabled).toBe(false);
-        expect(container.querySelectorAll('fieldset[disabled] select')).toHaveLength(7);
+        expect(container.querySelectorAll('select:not([disabled])')).toHaveLength(7);
         expect(container.querySelector('tbody')?.textContent).toContain('Aún no hay empleados registrados.');
     } finally {
         root.unmount();

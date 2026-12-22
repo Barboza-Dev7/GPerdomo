@@ -49,6 +49,12 @@ export const tabs = {
         icon: 'hierarchy',
         internal: true,
     },
+    'organization/chart/Index': {
+        label: 'Organigrama',
+        url: '/organizacion/organigrama',
+        icon: 'hierarchy',
+        internal: true,
+    },
     Profile: { label: 'Mi perfil', url: '/profile', icon: 'user', internal: true },
 } as const;
 

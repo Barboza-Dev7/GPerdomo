@@ -1,6 +1,7 @@
 export type Coverage = 'empresa' | 'empresas' | 'grupo';
 
 export interface Position {
+    reservations?: { start: string; end: string; name: string; current: boolean }[];
     id: number;
     name: string;
     description: string | null;

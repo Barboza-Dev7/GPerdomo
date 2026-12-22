@@ -10,6 +10,7 @@ import (
 	"app/modules/organization/handlers/branches"
 	"app/modules/organization/handlers/branchsettings"
 	"app/modules/organization/handlers/brands"
+	"app/modules/organization/handlers/chart"
 	"app/modules/organization/handlers/companies"
 	"app/modules/organization/handlers/departments"
 	"app/modules/organization/handlers/employeeassignments"
@@ -24,16 +25,31 @@ import (
 
 func Web(route *routing.Router, cfg *config.Config) {
 	route.Middleware(auth.Authenticate{}).Group(func(route *routing.Router) {
+		route.Get("/organizacion/organigrama", chart.Index).Name("organization.chart.index")
 		route.Get("/organizacion", organization.Index).Name("organization.index")
 		route.Get("/organizacion/asignaciones", assignments.Index).Name("organization.assignments.index")
 		route.Get("/organizacion/empleados/{employee}/asignaciones", employeeassignments.Index).Name("organization.employees.assignments.index")
+		route.Post("/organizacion/empleados/{employee}/vinculaciones", employeeassignments.Store("vinculaciones")).Name("organization.employees.employments.store")
+		route.Post("/organizacion/empleados/{employee}/vinculaciones/{record}/retiros", employeeassignments.Store("retiros")).Name("organization.employees.departures.store")
+		route.Post("/organizacion/empleados/{employee}/asignaciones", employeeassignments.Store("asignaciones")).Name("organization.employees.assignments.store")
+		route.Put("/organizacion/empleados/{employee}/asignaciones/{record}", employeeassignments.Store("editar")).Name("organization.employees.changes.update")
+		route.Post("/organizacion/empleados/{employee}/asignaciones/{record}/principal", employeeassignments.Store("principal")).Name("organization.employees.promotions.store")
+		route.Post("/organizacion/empleados/{employee}/asignaciones/{record}/traslados", employeeassignments.Store("traslados")).Name("organization.employees.transfers.store")
+		route.Post("/organizacion/empleados/{employee}/asignaciones/{record}/reversiones", employeeassignments.Store("reversiones")).Name("organization.employees.reversals.store")
+		route.Post("/organizacion/empleados/{employee}/asignaciones/{record}/anulaciones", employeeassignments.Store("anulaciones")).Name("organization.employees.annulments.store")
+		route.Post("/organizacion/empleados/{employee}/asignaciones/{record}/finalizaciones", employeeassignments.Store("finalizaciones")).Name("organization.employees.closures.store")
+		route.Post("/organizacion/empleados/{employee}/apoyos", employeeassignments.Store("apoyos")).Name("organization.employees.supports.store")
+		route.Post("/organizacion/empleados/{employee}/ausencias", employeeassignments.Store("ausencias")).Name("organization.employees.absences.store")
+		route.Post("/organizacion/empleados/{employee}/encargos", employeeassignments.Store("encargos")).Name("organization.employees.delegations.store")
+		route.Post("/organizacion/empleados/{employee}/movimientos/{record}/cancelaciones", employeeassignments.Store("cancelaciones")).Name("organization.employees.cancellations.store")
 		route.Get("/organizacion/empleados", employees.Index).Name("organization.employees.index")
 		route.Post("/organizacion/empleados", employees.Store).Name("organization.employees.store")
 		route.Get("/organizacion/empleados/{employee}/editar", employees.Edit).Name("organization.employees.edit")
 		route.Put("/organizacion/empleados/{employee}", employees.Update).Name("organization.employees.update")
 		route.Get("/organizacion/empleados/{employee}/foto", employeephotos.Show).Name("organization.employees.photo")
 		route.Get("/organizacion/puestos", positions.Index).Name("organization.positions.index")
-		route.Post("/organizacion/puestos", positions.Store).Name("organization.positions.store")
+		route.Get("/organizacion/puestos/{position}",positions.Show).Name("organization.positions.show")
+route.Post("/organizacion/puestos", positions.Store).Name("organization.positions.store")
 		route.Put("/organizacion/puestos/{position}", positions.Update).Name("organization.positions.update")
 		route.Get("/organizacion/cargos", jobtitles.Index).Name("organization.jobtitles.index")
 		route.Post("/organizacion/cargos", jobtitles.Store).Name("organization.jobtitles.store")
