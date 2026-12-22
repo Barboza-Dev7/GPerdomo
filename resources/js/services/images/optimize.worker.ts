@@ -5,7 +5,7 @@ async function optimize({ file, options, crop }: ImageJob): Promise<ImageResult>
     const image = await createImageBitmap(file, { imageOrientation: 'from-image' });
     try {
         if (image.width * image.height > options.maxMegapixels * 1_000_000) {
-            return { error: `La foto supera los ${options.maxMegapixels} megapíxeles.` };
+            return { error: `La imagen supera los ${options.maxMegapixels} megapíxeles.` };
         }
         const source = crop ?? { x: 0, y: 0, width: image.width, height: image.height };
         const ratio = options.cropRatio;
@@ -18,7 +18,7 @@ async function optimize({ file, options, crop }: ImageJob): Promise<ImageResult>
             source.y + source.height > image.height ||
             (ratio && source.width * ratio[1] !== source.height * ratio[0])
         ) {
-            return { error: 'El recorte no es válido. Vuelve a ajustar la foto.' };
+            return { error: 'El recorte no es válido. Vuelve a ajustar la imagen.' };
         }
         const { width, height } = outputSize(source, options);
         const canvas = new OffscreenCanvas(width, height);
@@ -33,14 +33,14 @@ async function optimize({ file, options, crop }: ImageJob): Promise<ImageResult>
             if (blob.type !== 'image/webp') return { error: 'El navegador no admite la conversión a WebP.' };
             if (blob.size > 0 && blob.size <= options.maxOutputMB * 1024 ** 2) {
                 return {
-                    file: new File([blob], 'foto.webp', { type: blob.type }),
+                    file: new File([blob], options.kind === 'logo' ? 'logo.webp' : 'foto.webp', { type: blob.type }),
                     width,
                     height,
                     originalSize: file.size,
                 };
             }
         }
-        return { error: `La foto optimizada supera los ${options.maxOutputMB} MB. Prueba con una imagen más pequeña.` };
+        return { error: `La imagen optimizada supera los ${options.maxOutputMB} MB. Prueba con una imagen más pequeña.` };
     } finally {
         image.close();
     }
@@ -50,6 +50,6 @@ self.onmessage = async ({ data }: MessageEvent<ImageJob>) => {
     try {
         self.postMessage(await optimize(data));
     } catch {
-        self.postMessage({ error: 'No se pudo procesar la foto. Comprueba que sea una imagen válida.' });
+        self.postMessage({ error: 'No se pudo procesar la imagen. Comprueba que sea una imagen válida.' });
     }
 };

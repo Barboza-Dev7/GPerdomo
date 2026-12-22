@@ -58,8 +58,8 @@ Los ejemplos completos son [CompanyDialog](../resources/js/pages/organization/co
 | --- | --- |
 | [TextField](../resources/js/components/Forms/TextField.tsx) | Exportación predeterminada para texto. `TextArea`, `FieldLabel` y `FieldError` son exportaciones con nombre del mismo archivo. Pasa `label`, `name`, `value`, `onChange` y `error`. |
 | [Switch](../resources/js/components/Forms/Switch.tsx) | Usa `checked` booleano. `onChange` recibe el valor booleano. |
-| [PhotoUpload](../resources/js/components/Forms/PhotoUpload.tsx) | Para fotos de sedes. Recibe `options`, la URL actual y el estado del formulario. `onBusy` bloquea el envío, `onError` informa el fallo y `onChange` entrega el WebP o la instrucción de retirar la foto. |
-| [LogoUpload](../resources/js/components/Forms/LogoUpload.tsx) | Recibe `current`, `file`, `remove` y `error`. `onChange(file, remove)` actualiza los dos campos juntos. |
+| [PhotoUpload](../resources/js/components/Forms/PhotoUpload.tsx) | Selector compartido de fotos y logos. Recibe `options`, la URL actual y el estado del formulario. `onBusy` bloquea el envío, `onError` informa el fallo y `onChange` entrega el WebP o la instrucción de retirar la foto. |
+| [LogoUpload](../resources/js/components/Forms/LogoUpload.tsx) | Configura `PhotoUpload` para Empresas y Marcas con recorte 1:1, máximo 1024 × 1024 px y calidad inicial del 90 %. Al guardar solo se envía el WebP. |
 | [LocationSelect](../resources/js/components/Forms/LocationSelect.tsx) | Recibe `department`, `city`, `errors` y `onChange`. Al cambiar de departamento limpia la ciudad. |
 | [FormActions](../resources/js/components/Forms/FormActions.tsx) | Recibe `formId`, `onCancel`, `processing` y `submitLabel`. El ID enlaza el botón del pie con el formulario interior. |
 
@@ -79,9 +79,9 @@ Los ejemplos completos son [CompanyDialog](../resources/js/pages/organization/co
 
 El formulario previene el envío HTML, comprueba `processing` y usa `post` o `put`. Mantén `preserveScroll: true`. Cierra en `onSuccess` y muestra el aviso con `recentlySuccessful`. Los errores corresponden a las claves de entrada. Un archivo nuevo se pasa como `File`, la URL anterior se utiliza solo para previsualizar.
 
-### Formulario de Sedes
+### Recorte de imágenes en Empresas, Marcas y Sedes
 
-La opción `cropRatio: [16, 9]` de Sedes activa [ImageCropper](../resources/js/components/Forms/ImageCropper.tsx). El usuario mueve el marco con el ratón o las flechas y ajusta el zoom. [crop.ts](../resources/js/services/images/crop.ts) calcula las coordenadas en píxeles del original y limita el marco a sus bordes. La vista previa y el Worker usan el mismo cálculo de salida.
+La opción `cropRatio` (1:1 en logos y 16:9 en Sedes) activa [ImageCropper](../resources/js/components/Forms/ImageCropper.tsx). El usuario mueve el marco con el ratón o las flechas y ajusta el zoom. [crop.ts](../resources/js/services/images/crop.ts) calcula las coordenadas en píxeles del original y limita el marco a sus bordes. La vista previa y el Worker usan el mismo cálculo de salida.
 
 **Cancelar** conserva la selección anterior. **Ajustar recorte** reutiliza el original local mientras el formulario está abierto. Al guardar se envía únicamente el WebP final. Para recuperar zonas descartadas después de guardar, vuelve a seleccionar el archivo original. Otros recursos pueden omitir `cropRatio` para optimizar sin editor.
 
@@ -111,7 +111,7 @@ El buscador ignora tildes y mayúsculas. El texto escrito filtra la lista. Selec
 
 1. [TableContainer](../resources/js/components/Tables/TableContainer.tsx) recibe `label`, `toolbar`, `header`, `footer` y opcionalmente `fixed`. Ya crea `table`, `thead`, la fila del encabezado y `tbody`. Pasa celdas `th` como encabezado y filas `tr` como contenido. Cada fila usa el ID estable como clave.
 2. [TableToolbar](../resources/js/components/Tables/TableToolbar.tsx) recibe `resource`, `onCreate` y opcionalmente `filters`. Sin filtros muestra la búsqueda y el estado deshabilitados. Marcas proporciona `input`, `status`, `onStatus` y `onSearch`. La página filtra el arreglo y decide cuándo reiniciar la búsqueda.
-3. [TableLogo](../resources/js/components/Tables/TableLogo.tsx) recibe `src` e `icon` de respaldo. El diseño de los logos es cuadrado, sin borde, con esquinas al 14 % y `object-contain`. Conserva el mismo criterio en la previsualización.
+3. [TableLogo](../resources/js/components/Tables/TableLogo.tsx) recibe `src` e `icon` de respaldo. Empresas y Marcas muestran logos cuadrados con `object-contain`. En [Sedes](../resources/js/pages/organization/branches/Index.tsx), `landscape` muestra `branch.photo_url` en una miniatura 16:9 con `object-cover` a la misma altura que los logos. Si falta la foto, el icono de ubicación ocupa el mismo espacio.
 4. [StatusBadge](../resources/js/components/Tables/StatusBadge.tsx) recibe `active`. [EditButton](../resources/js/components/Tables/EditButton.tsx) recibe `name` y `onClick`. La página decide qué fila abrir.
 5. [EmptyState](../resources/js/components/Tables/EmptyState.tsx) recibe `columns`, `icon` y `message`. Ajusta el número de columnas si cambia la tabla. Distingue entre catálogo vacío y búsqueda sin coincidencias.
 6. [TableFooter](../resources/js/components/Tables/TableFooter.tsx) recibe `visible`, `total`, `singular` y `plural`. Actualmente muestra un intervalo que empieza en 1. Si implementas paginación real, añade el desplazamiento y los metadatos del servidor.

@@ -3,9 +3,9 @@ import type { Crop, ImageOptions, ImageResult, OptimizedImage } from './types';
 
 export function validateOriginal(file: File, options: ImageOptions) {
     if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type))
-        throw new Error('Selecciona una foto JPG, PNG o WebP.');
+        throw new Error('Selecciona una imagen JPG, PNG o WebP.');
     if (file.size > options.maxFileSizeMB * 1024 ** 2)
-        throw new Error(`La foto original supera los ${options.maxFileSizeMB} MB.`);
+        throw new Error(`La imagen original supera los ${options.maxFileSizeMB} MB.`);
 }
 
 export async function optimizeImage(
@@ -18,7 +18,7 @@ export async function optimizeImage(
     validateOriginal(file, options);
     if (typeof Worker === 'undefined' || typeof OffscreenCanvas === 'undefined') {
         throw new Error(
-            'Este navegador no admite la optimización de fotos. Prueba con una versión reciente de Chrome o Edge.',
+            'Este navegador no admite la optimización de imágenes. Prueba con una versión reciente de Chrome o Edge.',
         );
     }
 
@@ -37,15 +37,15 @@ export async function optimizeImage(
             abort = () => reject(signal.reason);
             signal.addEventListener('abort', abort);
             timer = setTimeout(
-                () => reject(new Error('La optimización tardó demasiado. Intenta con otra foto.')),
+                () => reject(new Error('La optimización tardó demasiado. Intenta con otra imagen.')),
                 60000,
             );
             worker.onmessage = ({ data }: MessageEvent<ImageResult>) => {
                 if ('error' in data) reject(new Error(data.error));
                 else resolve(data);
             };
-            worker.onerror = () => reject(new Error('No se pudo iniciar la optimización de la foto.'));
-            worker.onmessageerror = () => reject(new Error('No se pudo recibir la foto optimizada.'));
+            worker.onerror = () => reject(new Error('No se pudo iniciar la optimización de la imagen.'));
+            worker.onmessageerror = () => reject(new Error('No se pudo recibir la imagen optimizada.'));
             worker.postMessage({ file, options, crop });
         });
     } finally {

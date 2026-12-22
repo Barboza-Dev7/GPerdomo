@@ -2,7 +2,7 @@
 import { afterEach, expect, test, vi } from 'vite-plus/test';
 import { optimizeImage } from '../../../resources/js/services/images/optimize';
 import { fitRatio, positionCrop, outputSize } from '../../../resources/js/services/images/crop';
-import type { Crop, ImageResult } from '../../../resources/js/services/images/types';
+import type { Crop, ImageOptions, ImageResult } from '../../../resources/js/services/images/types';
 
 const options = { maxSize: 1920, quality: 0.85, maxFileSizeMB: 5, maxMegapixels: 40, maxOutputMB: 2 };
 const file = new File(['photo'], 'original.jpg', { type: 'image/jpeg' });
@@ -34,7 +34,14 @@ test('cancels and releases the worker when closing the modal', async () => {
     expect(terminate).toHaveBeenCalledOnce();
 });
 
-async function runJob(width: number, height: number, encode: () => Promise<Blob>, crop?: Crop, drawImage = vi.fn()) {
+async function runJob(
+    width: number,
+    height: number,
+    encode: () => Promise<Blob>,
+    crop?: Crop,
+    drawImage = vi.fn(),
+    jobOptions: ImageOptions = crop ? { ...options, cropRatio: [16, 9] } : options,
+) {
     const close = vi.fn();
     vi.stubGlobal('createImageBitmap', async () => ({ width, height, close }));
     vi.stubGlobal(
@@ -50,7 +57,6 @@ async function runJob(width: number, height: number, encode: () => Promise<Blob>
     vi.stubGlobal('self', { postMessage });
     vi.resetModules();
     await import('../../../resources/js/services/images/optimize.worker');
-    const jobOptions = crop ? { ...options, cropRatio: [16, 9] } : options;
     await self.onmessage!(new MessageEvent('message', { data: { file, options: jobOptions, crop } }));
     expect(close).toHaveBeenCalledOnce();
     return postMessage.mock.calls[0][0] as ImageResult;
@@ -114,4 +120,20 @@ test('rejects images above 40 MP before encoding', async () => {
 test('never returns a PNG fallback as WebP', async () => {
     const result = await runJob(200, 200, async () => new Blob(['png'], { type: 'image/png' }));
     expect(result).toMatchObject({ error: expect.stringContaining('WebP') });
+});
+
+test('exports a square WebP logo at 90% quality without enlarging small crops', async () => {
+    const logo = { ...options, kind: 'logo', cropRatio: [1, 1], maxSize: 1024, quality: 0.9 } as const;
+    const encode = vi.fn().mockResolvedValue(new Blob(['logo'], { type: 'image/webp' }));
+    const draw = vi.fn();
+    const crop = { x: 250, y: 0, width: 1500, height: 1500 };
+    const result = await runJob(2000, 1500, encode, crop, draw, logo);
+    expect(result).toMatchObject({ width: 1024, height: 1024, file: { name: 'logo.webp', type: 'image/webp' } });
+    expect(draw).toHaveBeenCalledWith(expect.anything(), 250, 0, 1500, 1500, 0, 0, 1024, 1024);
+    expect(encode).toHaveBeenCalledWith({ type: 'image/webp', quality: 0.9 });
+    expect(outputSize({ width: 321, height: 321 }, logo)).toEqual({ width: 321, height: 321 });
+    expect(await runJob(2000, 1500, encode, { ...crop, width: 1501 }, draw, logo)).toMatchObject({
+        error: expect.stringContaining('recorte'),
+    });
+    expect(encode).toHaveBeenCalledOnce();
 });

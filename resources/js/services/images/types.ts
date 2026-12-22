@@ -1,4 +1,5 @@
 export interface ImageOptions {
+    kind?: 'photo' | 'logo';
     cropRatio?: readonly [number, number];
     maxSize: number;
     quality: number;

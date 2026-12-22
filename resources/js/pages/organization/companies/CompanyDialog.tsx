@@ -1,5 +1,5 @@
 import { useForm } from '@inertiajs/react';
-import { useEffect, useId, useRef } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import FormActions from '../../../components/Forms/FormActions';
 import LogoUpload from '../../../components/Forms/LogoUpload';
 import Switch from '../../../components/Forms/Switch';
@@ -10,8 +10,10 @@ import type { Company } from './types';
 
 export default function CompanyDialog({ company }: { company?: Company }) {
     const ref = useRef<HTMLDialogElement>(null);
+    const [closed, setClosed] = useState(false);
+    const [optimizing, setOptimizing] = useState(false);
     const formId = useId();
-    const { data, setData, post, put, errors, processing, recentlySuccessful, clearErrors } = useForm({
+    const { data, setData, post, put, errors, processing, recentlySuccessful, clearErrors, setError } = useForm({
         legal_name: company?.legal_name.toUpperCase() ?? '',
         trade_name: company?.trade_name?.toUpperCase() ?? '',
         nit: company?.nit ?? '',
@@ -36,12 +38,16 @@ export default function CompanyDialog({ company }: { company?: Company }) {
             <SideModal
                 ref={ref}
                 title={company ? 'Editar empresa' : 'Crear empresa'}
-                onClose={() => setData('logo', null)}
+                onClose={() => {
+                    setClosed(true);
+                    setData('logo', null);
+                }}
                 footer={
                     <FormActions
                         formId={formId}
                         onCancel={close}
-                        processing={processing}
+                        processing={processing || optimizing}
+                        busyLabel={optimizing ? 'Optimizando…' : 'Guardando…'}
                         submitLabel={company ? 'Guardar cambios' : 'Guardar empresa'}
                     />
                 }
@@ -51,7 +57,7 @@ export default function CompanyDialog({ company }: { company?: Company }) {
                     className="space-y-6 text-sm font-semibold"
                     onSubmit={(event) => {
                         event.preventDefault();
-                        if (processing) return;
+                        if (processing || optimizing || errors.logo) return;
                         const url = tabs['organization/companies/Index'].url;
                         if (company) put(`${url}/${company.id}`, { preserveScroll: true, onSuccess: close });
                         else post(url, { preserveScroll: true, onSuccess: close });
@@ -86,17 +92,23 @@ export default function CompanyDialog({ company }: { company?: Company }) {
                         onChange={(e) => setData('trade_name', e.target.value.toUpperCase())}
                         error={errors.trade_name}
                     />
-                    <LogoUpload
-                        label="Logo"
-                        current={company?.logo_url}
-                        file={data.logo}
-                        remove={data.remove_logo}
-                        error={errors.logo}
-                        onChange={(logo, remove) => {
-                            clearErrors('logo');
-                            setData({ ...data, logo, remove_logo: remove });
-                        }}
-                    />
+                    {!closed && (
+                        <LogoUpload
+                            label="Logo"
+                            current={company?.logo_url}
+                            file={data.logo}
+                            remove={data.remove_logo}
+                            error={errors.logo}
+                            busy={optimizing}
+                            disabled={processing}
+                            onBusy={setOptimizing}
+                            onError={(message) => setError('logo', message)}
+                            onChange={(logo, remove) => {
+                                clearErrors('logo');
+                                setData((previous) => ({ ...previous, logo, remove_logo: remove }));
+                            }}
+                        />
+                    )}
                     <Switch
                         name="active"
                         label="Empresa activa"

@@ -37,7 +37,7 @@ export default function ImageCropper({ original, initial, options, ratio, onAppl
 
     function load({ naturalWidth: width, naturalHeight: height }: HTMLImageElement) {
         if (width * height > options.maxMegapixels * 1_000_000) {
-            setError(`La foto supera los ${options.maxMegapixels} megapíxeles.`);
+            setError(`La imagen supera los ${options.maxMegapixels} megapíxeles.`);
             return;
         }
         const size = { width, height };
@@ -90,7 +90,7 @@ export default function ImageCropper({ original, initial, options, ratio, onAppl
         >
             <header className="gp-header relative flex items-center justify-between overflow-hidden px-6 py-4 text-surface">
                 <h2 id={title} className="text-xl font-extrabold uppercase text-shadow-md text-shadow-navy/80">
-                    Recortar foto
+                    {options.kind === 'logo' ? 'Recortar logo' : 'Recortar foto'}
                 </h2>
                 <button
                     type="button"
@@ -141,10 +141,10 @@ export default function ImageCropper({ original, initial, options, ratio, onAppl
                             {url && (
                                 <img
                                     src={url}
-                                    alt="Foto original"
+                                    alt="Imagen original"
                                     draggable={false}
                                     onLoad={(e) => load(e.currentTarget)}
-                                    onError={() => setError('No se pudo abrir la foto. Selecciona una imagen válida.')}
+                                    onError={() => setError('No se pudo abrir la imagen. Selecciona una imagen válida.')}
                                     className="block w-full"
                                 />
                             )}
@@ -228,7 +228,7 @@ export default function ImageCropper({ original, initial, options, ratio, onAppl
                         </div>
                     )}
                     <p className="text-muted">
-                        Arrastra el marco o usa las flechas. La zona oscura quedará fuera de la foto.
+                        Arrastra el marco o usa las flechas. La zona oscura quedará fuera de la imagen.
                     </p>
                 </aside>
             </div>

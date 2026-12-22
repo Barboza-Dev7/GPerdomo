@@ -32,6 +32,7 @@ Las pantallas de alta y edición usan un modal sobre el listado. La fila contien
 | Razón social | `legal_name` | `Company.LegalName` | `empresas.razon_social`, 200 caracteres |
 | Nombre comercial | `trade_name` | `Company.TradeName` | `empresas.nombre_comercial`, 150, admite NULL |
 | NIT | `nit` | `Company.NIT` | `empresas.nit`, texto de hasta 20, único |
+| Sedes por empresa | `branch_count` | Entero calculado en el [listado de Empresas](../modules/organization/handlers/companies/index.go) | Conteo por `sedes.empresa_id`, incluidas las inactivas. Vale 0 si la empresa no tiene sedes. |
 | Nombre de marca | `name` | `Brand.Name` | `marcas.nombre`, hasta 100 |
 | Descripción | `description` | `Brand.Description` | `marcas.descripcion`, texto opcional |
 | Estado | `active` | `Active` | `activa`, verdadero por defecto |
@@ -77,7 +78,8 @@ Sigue [Store](../modules/organization/handlers/companies/store.go), [Update](../
 
 1. [Store](../modules/organization/handlers/branches/store.go) y [Update](../modules/organization/handlers/branches/update.go) comparten `validate`. En edición, `model.FromRoute[models.Branch]` obtiene la sede por `{branch}`. Una sede inexistente devuelve 404.
 2. [Save.Validate](../modules/organization/requests/branches/save.go) comprueba que la empresa exista, exige nombre, dirección, departamento y ciudad, y convierte nombre y dirección a mayúsculas. [HasCity](../resources/data/locations.go) verifica los nombres exactos del catálogo. Una pareja inválida devuelve un error en `city`.
-3. [Create](../modules/organization/services/branches/create.go) o [Update](../modules/organization/services/branches/update.go) persisten el registro y coordinan la [foto privada](acceso-y-archivos.md#foto-de-sede). La edición admite PUT JSON o multipart si se adjunta una foto. Al terminar se redirige a `organization.branches.index`.
+3. Si se adjunta una foto, el [handler](../modules/organization/handlers/branches/store.go) llama a `PhotoError()` tras verificar la ubicación. Si el WebP es inválido, supera las dimensiones permitidas o incumple la proporción 16:9, devuelve un error en `photo` antes de guardar.
+4. [Create](../modules/organization/services/branches/create.go) o [Update](../modules/organization/services/branches/update.go) persisten el registro y coordinan la [foto privada](acceso-y-archivos.md#foto-de-sede). La edición admite PUT JSON o multipart si se adjunta una foto. Al terminar se redirige a `organization.branches.index`.
 
 ### Formato al crear y editar
 

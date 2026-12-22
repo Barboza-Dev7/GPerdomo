@@ -1,5 +1,5 @@
 import { useForm } from '@inertiajs/react';
-import { useEffect, useId, useRef } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import FormActions from '../../../components/Forms/FormActions';
 import LogoUpload from '../../../components/Forms/LogoUpload';
 import Switch from '../../../components/Forms/Switch';
@@ -19,8 +19,10 @@ function formatDescription(value: string) {
 
 export default function BrandDialog({ brand, onCreated }: { brand?: Brand; onCreated: () => void }) {
     const ref = useRef<HTMLDialogElement>(null);
+    const [closed, setClosed] = useState(false);
+    const [optimizing, setOptimizing] = useState(false);
     const formId = useId();
-    const { data, setData, post, put, errors, processing, recentlySuccessful, clearErrors } = useForm({
+    const { data, setData, post, put, errors, processing, recentlySuccessful, clearErrors, setError } = useForm({
         name: brand?.name.toUpperCase() ?? '',
         description: formatDescription(brand?.description ?? ''),
         active: brand?.active ?? true,
@@ -44,12 +46,16 @@ export default function BrandDialog({ brand, onCreated }: { brand?: Brand; onCre
             <SideModal
                 ref={ref}
                 title={brand ? 'Editar marca' : 'Crear marca'}
-                onClose={() => setData('logo', null)}
+                onClose={() => {
+                    setClosed(true);
+                    setData('logo', null);
+                }}
                 footer={
                     <FormActions
                         formId={formId}
                         onCancel={close}
-                        processing={processing}
+                        processing={processing || optimizing}
+                        busyLabel={optimizing ? 'Optimizando…' : 'Guardando…'}
                         submitLabel={brand ? 'Guardar cambios' : 'Crear marca'}
                     />
                 }
@@ -59,7 +65,7 @@ export default function BrandDialog({ brand, onCreated }: { brand?: Brand; onCre
                     className="space-y-6 text-sm font-semibold"
                     onSubmit={(event) => {
                         event.preventDefault();
-                        if (processing) return;
+                        if (processing || optimizing || errors.logo) return;
                         const url = tabs['organization/brands/Index'].url;
                         if (brand) put(`${url}/${brand.id}`, { preserveScroll: true, onSuccess: close });
                         else
@@ -92,17 +98,23 @@ export default function BrandDialog({ brand, onCreated }: { brand?: Brand; onCre
                         onBlur={(e) => setData('description', formatDescription(e.target.value))}
                         error={errors.description}
                     />
-                    <LogoUpload
-                        label="Logotipo"
-                        current={brand?.logo_url}
-                        file={data.logo}
-                        remove={data.remove_logo}
-                        error={errors.logo}
-                        onChange={(logo, remove) => {
-                            clearErrors('logo');
-                            setData({ ...data, logo, remove_logo: remove });
-                        }}
-                    />
+                    {!closed && (
+                        <LogoUpload
+                            label="Logotipo"
+                            current={brand?.logo_url}
+                            file={data.logo}
+                            remove={data.remove_logo}
+                            error={errors.logo}
+                            busy={optimizing}
+                            disabled={processing}
+                            onBusy={setOptimizing}
+                            onError={(message) => setError('logo', message)}
+                            onChange={(logo, remove) => {
+                                clearErrors('logo');
+                                setData((previous) => ({ ...previous, logo, remove_logo: remove }));
+                            }}
+                        />
+                    )}
                     <Switch
                         name="active"
                         label="Marca activa"

@@ -66,8 +66,8 @@ export default function Index({ branches, companies }: { branches: Branch[]; com
                     <tr key={branch.id}>
                         <th scope="row" className="pl-[0.6em]">
                             <div className="flex items-center gap-[0.7em]">
-                                <TableLogo icon="pin" />
-                                <div>
+                                <TableLogo src={branch.photo_url} icon="pin" landscape />
+                                <div className="min-w-0 wrap-anywhere">
                                     {branch.name}
                                     <span className="mt-1 block text-[0.85em] font-normal text-muted">
                                         {branch.address}

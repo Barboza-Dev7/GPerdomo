@@ -80,5 +80,6 @@ func TestCompanyRejectsInvalidInput(t *testing.T) {
 	data := url.Values{"nit": {"456"}, "legal_name": {"Tres"}}
 	c.ActingAs(&user).Upload(companiesURL, data, webtest.File{Field: "logo", Name: "logo.png", Content: []byte("sin imagen")}).AssertInvalid("logo")
 	c.ActingAs(&user).Upload(companiesURL, data, webtest.FakeFile("logo", "logo.png", 2049)).AssertInvalid("logo")
+	c.ActingAs(&user).Upload(companiesURL, data, webtest.FakeImage("logo", "logo.png", 501, 500)).AssertInvalid("logo")
 	c.AssertDatabaseCount("empresas", 0)
 }

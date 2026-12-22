@@ -3,6 +3,7 @@ package companies_test
 import (
 	"bytes"
 	"mime/multipart"
+	"net/http"
 	"net/http/httptest"
 	"net/url"
 	"strconv"
@@ -53,27 +54,10 @@ func TestCompanyUpdateLogo(t *testing.T) {
 	c.ActingAs(&user).PutJSON(path, map[string]any{"legal_name": "Nuevo nombre", "nit": "456", "logo": nil, "active": true, "remove_logo": false}).AssertRedirect(companiesURL)
 	c.AssertDatabaseHas("empresas", db.Values{"id": e.ID, "logo": *e.Logo, "nit": "456"})
 
-	var body bytes.Buffer
-	w := multipart.NewWriter(&body)
-	if err := w.WriteField("legal_name", "Nuevo nombre"); err != nil {
-		t.Fatal(err)
-	}
-	if err := w.WriteField("nit", "456"); err != nil {
-		t.Fatal(err)
-	}
-	part, err := w.CreateFormFile("logo", "nuevo.png")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if _, err := part.Write(webtest.FakeImage("logo", "nuevo.png", 60, 60).Content); err != nil {
-		t.Fatal(err)
-	}
-	if err := w.Close(); err != nil {
-		t.Fatal(err)
-	}
-	req := httptest.NewRequest("PUT", path, &body)
-	req.Header.Set("Content-Type", w.FormDataContentType())
-	c.ActingAs(&user).Do(req).AssertRedirect(companiesURL)
+	c.ActingAs(&user).Do(updateWithLogo(t, path, 59)).AssertInvalid("logo")
+	c.AssertDatabaseHas("empresas", db.Values{"id": e.ID, "logo": *e.Logo})
+	c.Disk("local").AssertExists(*e.Logo)
+	c.ActingAs(&user).Do(updateWithLogo(t, path, 60)).AssertRedirect(companiesURL)
 	updated, err := model.Find[models.Company](c.Context(), e.ID)
 	if err != nil || updated.Logo == nil || *updated.Logo == *e.Logo {
 		t.Fatalf("reemplazo del logo: %v", err)
@@ -88,4 +72,29 @@ func TestCompanyUpdateLogo(t *testing.T) {
 	c.ActingAs(&user).Put(path, data).AssertRedirect(companiesURL)
 	c.Disk("local").AssertMissing(*updated.Logo)
 	c.AssertDatabaseHas("empresas", db.Values{"id": e.ID, "logo": nil})
+}
+
+func updateWithLogo(t *testing.T, path string, height int) *http.Request {
+	t.Helper()
+	var body bytes.Buffer
+	w := multipart.NewWriter(&body)
+	if err := w.WriteField("legal_name", "Nuevo nombre"); err != nil {
+		t.Fatal(err)
+	}
+	if err := w.WriteField("nit", "456"); err != nil {
+		t.Fatal(err)
+	}
+	part, err := w.CreateFormFile("logo", "nuevo.png")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := part.Write(webtest.FakeImage("logo", "nuevo.png", 60, height).Content); err != nil {
+		t.Fatal(err)
+	}
+	if err := w.Close(); err != nil {
+		t.Fatal(err)
+	}
+	req := httptest.NewRequest("PUT", path, &body)
+	req.Header.Set("Content-Type", w.FormDataContentType())
+	return req
 }

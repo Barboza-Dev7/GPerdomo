@@ -40,7 +40,7 @@ func TestBrandUpdate(t *testing.T) {
 	c.AssertDatabaseCount("marcas", 1)
 }
 
-func updateWithLogo(t *testing.T, path, name string) *http.Request {
+func updateWithLogo(t *testing.T, path, name string, height int) *http.Request {
 	t.Helper()
 	var body bytes.Buffer
 	w := multipart.NewWriter(&body)
@@ -51,7 +51,7 @@ func updateWithLogo(t *testing.T, path, name string) *http.Request {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := part.Write(webtest.FakeImage("logo", "nuevo.png", 60, 60).Content); err != nil {
+	if _, err := part.Write(webtest.FakeImage("logo", "nuevo.png", 60, height).Content); err != nil {
 		t.Fatal(err)
 	}
 	if err := w.Close(); err != nil {
@@ -74,10 +74,11 @@ func TestBrandUpdateLogo(t *testing.T) {
 	path := brandsURL + "/" + strconv.FormatInt(brand.ID, 10)
 	c.ActingAs(&user).Put(path, data).AssertRedirect(brandsURL)
 	c.AssertDatabaseHas("marcas", db.Values{"id": brand.ID, "logo": *brand.Logo})
+	c.ActingAs(&user).Do(updateWithLogo(t, path, "Original", 61)).AssertInvalid("logo")
 	if err := model.Create(c.Context(), &models.Brand{Name: "Otra"}); err != nil {
 		t.Fatal(err)
 	}
-	c.ActingAs(&user).Do(updateWithLogo(t, path, "OTRA")).AssertInvalid("name")
+	c.ActingAs(&user).Do(updateWithLogo(t, path, "OTRA", 60)).AssertInvalid("name")
 	c.AssertDatabaseHas("marcas", db.Values{"id": brand.ID, "nombre": "ORIGINAL", "logo": *brand.Logo})
 	c.Disk("local").AssertExists(*brand.Logo)
 	for file, err := range storage.Use("local").Files(c.Context(), "organizacion/marcas/logos") {
@@ -85,7 +86,7 @@ func TestBrandUpdateLogo(t *testing.T) {
 			t.Fatalf("archivo inesperado: %s, %v", file, err)
 		}
 	}
-	c.ActingAs(&user).Do(updateWithLogo(t, path, "Original")).AssertRedirect(brandsURL)
+	c.ActingAs(&user).Do(updateWithLogo(t, path, "Original", 60)).AssertRedirect(brandsURL)
 	updated, err := model.Find[models.Brand](c.Context(), brand.ID)
 	if err != nil || updated.Logo == nil || *updated.Logo == *brand.Logo {
 		t.Fatalf("reemplazo: %v", err)

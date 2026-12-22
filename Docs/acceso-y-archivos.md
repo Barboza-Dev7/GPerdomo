@@ -45,7 +45,7 @@ Empresas emplea `organizacion/empresas/logos` y Marcas `organizacion/marcas/logo
 ## Ciclo de un archivo
 
 1. [LogoUpload](../resources/js/components/Forms/LogoUpload.tsx) permite previsualizar, descartar, quitar y deshacer. La vista previa de un archivo nuevo es una URL temporal del navegador que se libera al cambiar la selección o desmontar el componente.
-2. [requests.Logo](../modules/organization/requests/logo.go) comprueba el contenido y el límite de 2048 KB. Los formatos admitidos son PNG, JPG y WebP. Al cambiar las reglas ajusta también `accept`, la ayuda de la vista y las pruebas.
+2. [requests.Logo](../modules/organization/requests/logo.go) comprueba el contenido y el límite de 2048 KB. Al crear o editar una empresa o marca, el logo nuevo debe ser PNG, JPG o WebP y cuadrado (1:1). Go compara el ancho y el alto en píxeles sin redondear. Si no se adjunta un archivo, el logo existente se conserva salvo que se solicite quitarlo. Al cambiar las reglas ajusta también `accept`, la ayuda de la vista y las pruebas.
 3. El servicio llama a `files.SavePrivate(ctx, directory, previous, upload, remove, persist)`. `persist` es la función que recibe la ruta resultante o `nil` y ejecuta la escritura de base de datos. Compara [crear empresa](../modules/organization/services/companies/create.go) con [actualizar marca](../modules/organization/services/brands/update.go).
 4. [El handler de logos](../modules/organization/handlers/logos/show.go) obtiene el registro mediante el ID de la ruta. Con un logo devuelve `web.DiskFile` del disco local con `private, no-store` y `nosniff`. Sin logo devuelve 404. El listado entrega `logo_url` y los modelos ocultan `Logo` mediante `json:"-"`.
 
@@ -64,7 +64,7 @@ El sistema de archivos y PostgreSQL no comparten una transacción. Si más adela
 
 [PhotoUpload](../resources/js/components/Forms/PhotoUpload.tsx) acepta JPG, PNG o WebP de cualquier proporción. [BranchDialog](../resources/js/pages/organization/branches/BranchDialog.tsx) configura un máximo de 5 MB y 40 megapíxeles para el original. [ImageCropper](../resources/js/components/Forms/ImageCropper.tsx) permite seleccionar un encuadre 16:9. Al aplicar, el [Worker](../resources/js/services/images/optimize.worker.ts) dibuja directamente esa región del original a un máximo de 1920 × 1080 px, sin ampliar. Intenta WebP con calidad 85 % y baja a 75, 65 y 55 % si supera 2 MB. Cada intento parte del mismo lienzo.
 
-El [request](../modules/organization/requests/branches/save.go) valida el WebP recibido, su peso de hasta 2 MB y su lado mayor de hasta 1920 px y la proporción horizontal exacta 16:9 (`ancho × 9 = alto × 16`). Solo el servidor comprueba la proporción al crear o reemplazar una foto. Solo se guarda el resultado. Las fotos anteriores se conservan en su formato original hasta que se reemplacen o retiren. Los logos siguen usando LogoUpload.
+En el [request de Sedes](../modules/organization/requests/branches/save.go), `Save.Validate` exige un WebP de hasta 2 MB cuando se adjunta una foto. El [handler](../modules/organization/handlers/branches/store.go) llama a `PhotoError()` para comprobar que la imagen se pueda decodificar, que su lado mayor mida como máximo 1920 px y que la proporción sea exactamente 16:9 (`ancho × 9 = alto × 16`). Se guarda únicamente el WebP recortado. Las fotos anteriores se conservan hasta que se reemplacen o retiren. Los logos usan la configuración 1:1 de LogoUpload.
 
 | Acción en edición | Datos enviados | Efecto al guardar |
 | --- | --- | --- |

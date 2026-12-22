@@ -72,5 +72,6 @@ func TestBrandInvalidInput(t *testing.T) {
 	data := url.Values{"name": {"Ejemplo"}}
 	c.ActingAs(&user).Upload(brandsURL, data, webtest.File{Field: "logo", Name: "imagen.png", Content: []byte("archivo inválido")}).AssertInvalid("logo")
 	c.ActingAs(&user).Upload(brandsURL, data, webtest.FakeFile("logo", "foto.png", 2049)).AssertInvalid("logo")
+	c.ActingAs(&user).Upload(brandsURL, data, webtest.FakeImage("logo", "logo.png", 500, 501)).AssertInvalid("logo")
 	c.AssertDatabaseCount("marcas", 0)
 }
