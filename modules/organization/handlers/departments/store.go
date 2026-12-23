@@ -1,6 +1,8 @@
 package departments
 
 import (
+	"errors"
+
 	"go.laravel.com/db"
 	"go.laravel.com/model"
 	"go.laravel.com/web"
@@ -8,6 +10,7 @@ import (
 	"app/modules/organization/models"
 	requests "app/modules/organization/requests/departments"
 	"app/modules/organization/services/departments"
+	"app/modules/organization/services/positions"
 )
 
 func Store(r *web.Request) *web.Response {
@@ -23,6 +26,9 @@ func Store(r *web.Request) *web.Response {
 }
 
 func saveResponse(err error) *web.Response {
+	if errors.Is(err, positions.ErrInUse) {
+		return web.Invalid("active", err.Error())
+	}
 	if err != nil {
 		if db.IsUniqueViolation(err) {
 			return web.Invalid("name", "Ya existe un departamento con este nombre en esta área.")

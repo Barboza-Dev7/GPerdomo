@@ -182,7 +182,7 @@ test('renders organization sections, navigates details and filters by scope and 
     try {
         const pages = [
             <Panel totalCompanies={1} totalBrands={1} totalBranches={1} totalEmployees={2} />,
-            <Companies companies={[company]} />,
+            <Companies companies={[company]} summary={{ brands: 3, employees: 7 }} />,
             <Brands brands={[{ ...base, name: 'MARCA' }]} />,
             <Branches branches={[branch]} companies={[company]} />,
             <Branch {...detail} />,
@@ -209,6 +209,12 @@ test('renders organization sections, navigates details and filters by scope and 
         pages.forEach((page, i) => {
             flushSync(() => root.render(page));
             snapshot(names[i]);
+            if (names[i] === 'empresas') {
+                expect(Array.from(container.querySelectorAll('dl dd'), (el) => el.textContent).slice(-2)).toEqual([
+                    '3',
+                    '7',
+                ]);
+            }
             if (names[i] === 'marcas' || names[i] === 'cargos') {
                 const label = names[i] === 'marcas' ? 'MARCA' : title.name;
                 search('inexistente');
@@ -260,7 +266,7 @@ test('renders organization sections, navigates details and filters by scope and 
         expect(container.querySelector('tbody')?.textContent).toContain('ANA');
         expect(container.querySelector('tbody')?.textContent).not.toContain('LUIS');
         search('');
-        select('Sede', branch.name);
+        select('Sede', String(branch.id));
         expect(container.querySelectorAll('tbody tr')).toHaveLength(1);
         select('Sede', '');
         select('Asignaciones vigentes', 'unassigned');
@@ -361,10 +367,10 @@ test('changing company on retained position and assignment lists should apply th
         const props = { catalog: { ...catalog, companies: [company, { ...company, id: 2, name: 'MOTOCAR' }] } };
         flushSync(() => root.render(<Positions {...props} company={1} />));
         flushSync(() => root.render(<Positions {...props} company={2} />));
-        expect(container.querySelector<HTMLSelectElement>('select[aria-label="Empresa"]')?.value).toBe('MOTOCAR');
+        expect(container.querySelector<HTMLSelectElement>('select[aria-label="Empresa"]')?.value).toBe('2');
         flushSync(() => root.render(<Assignments {...props} employees={employees} company={1} />));
         flushSync(() => root.render(<Assignments {...props} employees={employees} company={2} />));
-        expect(container.querySelector<HTMLSelectElement>('select[aria-label="Empresa"]')?.value).toBe('MOTOCAR');
+        expect(container.querySelector<HTMLSelectElement>('select[aria-label="Empresa"]')?.value).toBe('2');
     } finally {
         root.unmount();
     }

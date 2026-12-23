@@ -24,7 +24,10 @@ test('formats the new department and submits an inactive status', () => {
             name.dispatchEvent(new Event('input', { bubbles: true }));
         });
         flushSync(() => {
-            Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!.call(description, 'área de GP...');
+            Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!.call(
+                description,
+                'área de GP...',
+            );
             description.dispatchEvent(new Event('input', { bubbles: true }));
         });
         expect(name.value).toBe('GESTIÓN  HUMANA');

@@ -144,7 +144,9 @@ export default function ImageCropper({ original, initial, options, ratio, onAppl
                                     alt="Imagen original"
                                     draggable={false}
                                     onLoad={(e) => load(e.currentTarget)}
-                                    onError={() => setError('No se pudo abrir la imagen. Selecciona una imagen válida.')}
+                                    onError={() =>
+                                        setError('No se pudo abrir la imagen. Selecciona una imagen válida.')
+                                    }
                                     className="block w-full"
                                 />
                             )}

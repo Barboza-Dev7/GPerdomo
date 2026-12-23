@@ -18,7 +18,7 @@ import (
 func Save(ctx context.Context, id, userID int64, f requests.Save) error {
 	return db.Transaction(ctx, func(ctx context.Context) error {
 		// Serialize hierarchy changes across companies, including the final numbering check.
-		if _, err := db.Exec(ctx, "SELECT pg_advisory_xact_lock(74320117)"); err != nil {
+		if _, err := db.Exec(ctx, StructureLock); err != nil {
 			return err
 		}
 		c, err := Load(ctx)

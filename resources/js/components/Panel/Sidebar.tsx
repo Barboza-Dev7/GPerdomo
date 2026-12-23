@@ -1,6 +1,6 @@
 import Logo from '../Logo';
 import Icon from '../UI/Icon';
-import { modules, tabs } from './tabs';
+import { modules, tabInfo, tabs } from './tabs';
 import type { TabControls } from './useTabs';
 
 interface Props extends Pick<TabControls, 'active' | 'visit'> {
@@ -9,6 +9,9 @@ interface Props extends Pick<TabControls, 'active' | 'visit'> {
 }
 
 export default function Sidebar({ active, visit, expanded, toggle }: Props) {
+    const activeUrl = tabInfo(active).url;
+    const activeModule = modules.find((id) => active === id || activeUrl.startsWith(tabs[id].url + '/'));
+
     return (
         <div className="shrink-0 md:w-[var(--rail)]">
             {expanded && (
@@ -49,7 +52,7 @@ export default function Sidebar({ active, visit, expanded, toggle }: Props) {
                         type="button"
                         title={tabs[id].label}
                         aria-label={tabs[id].label}
-                        aria-current={active === id ? 'page' : undefined}
+                        aria-current={activeModule === id ? 'page' : undefined}
                         className="gp-nav-item mb-2 flex h-12 px-3.5 shrink-0 cursor-pointer items-center gap-4 rounded-xl text-sm font-semibold text-primary-tint hover:bg-surface/10"
                         onClick={() => {
                             if (expanded && window.matchMedia('(width < 48rem)').matches) toggle();

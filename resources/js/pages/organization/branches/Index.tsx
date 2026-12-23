@@ -17,7 +17,8 @@ import type { Branch, CompanyOption } from './types';
 
 const BranchDialog = lazy(() => import('./BranchDialog'));
 
-const action = 'flex items-center gap-2 rounded-md border border-border bg-surface px-2 py-1 text-[0.86em] hover:border-primary-border hover:bg-primary-soft hover:text-link';
+const action =
+    'flex items-center gap-2 rounded-md border border-border bg-surface px-2 py-1 text-[0.86em] hover:border-primary-border hover:bg-primary-soft hover:text-link';
 
 export default function Index({ branches, companies }: { branches: Branch[]; companies: CompanyOption[] }) {
     const [dialog, setDialog] = useState<{ key: number; branch?: Branch }>({ key: 0 });

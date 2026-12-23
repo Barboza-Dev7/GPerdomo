@@ -40,7 +40,9 @@ async function optimize({ file, options, crop }: ImageJob): Promise<ImageResult>
                 };
             }
         }
-        return { error: `La imagen optimizada supera los ${options.maxOutputMB} MB. Prueba con una imagen más pequeña.` };
+        return {
+            error: `La imagen optimizada supera los ${options.maxOutputMB} MB. Prueba con una imagen más pequeña.`,
+        };
     } finally {
         image.close();
     }

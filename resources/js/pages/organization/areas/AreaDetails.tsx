@@ -29,7 +29,9 @@ export default function AreaDetails({ area, onEdit }: { area: Area; onEdit: () =
                         Editar área
                     </button>
                 </div>
-                <p className="mt-[1em] wrap-anywhere whitespace-pre-line text-muted">{area.description ?? 'Sin descripción.'}</p>
+                <p className="mt-[1em] wrap-anywhere whitespace-pre-line text-muted">
+                    {area.description ?? 'Sin descripción.'}
+                </p>
             </div>
             <div className="p-[1.5em]">
                 <div className="mb-[0.8em] flex flex-wrap items-center justify-between gap-2">
@@ -64,9 +66,7 @@ export default function AreaDetails({ area, onEdit }: { area: Area; onEdit: () =
                         ))}
                     </ul>
                 )}
-                {dialog.key > 0 && (
-                    <DepartmentDialog key={dialog.key} area={area} department={dialog.department} />
-                )}
+                {dialog.key > 0 && <DepartmentDialog key={dialog.key} area={area} department={dialog.department} />}
             </div>
         </section>
     );

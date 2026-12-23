@@ -27,7 +27,10 @@ export default function DepartmentDialog({ area, department }: Props) {
     return (
         <>
             {recentlySuccessful && (
-                <div role="status" className="fixed right-8 bottom-8 z-50 rounded-xl bg-navy px-5 py-3 text-base text-surface shadow-lg">
+                <div
+                    role="status"
+                    className="fixed right-8 bottom-8 z-50 rounded-xl bg-navy px-5 py-3 text-base text-surface shadow-lg"
+                >
                     Departamento {department ? 'actualizado' : 'creado'} correctamente.
                 </div>
             )}
@@ -50,7 +53,11 @@ export default function DepartmentDialog({ area, department }: Props) {
                         event.preventDefault();
                         if (processing) return;
                         const name = data.name.trim().replace(/\s+/gu, ' ').toUpperCase();
-                        transform((values) => ({ ...values, name, description: formatDescription(values.description) }));
+                        transform((values) => ({
+                            ...values,
+                            name,
+                            description: formatDescription(values.description),
+                        }));
                         const url = `/organizacion/areas/${area.id}/departamentos`;
                         const options = { preserveScroll: true, onSuccess: close };
                         if (department) put(`${url}/${department.id}`, options);

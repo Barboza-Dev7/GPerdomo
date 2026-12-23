@@ -40,6 +40,7 @@
 - [x] Probar la contención de vinculaciones, asignaciones y ausencias desde dos conexiones PostgreSQL independientes y la recuperación después de revertir la transacción.
 - [ ] Probar dos escrituras que compitan por confirmar la misma plaza libre y verificar el resultado persistido.
 - [ ] Verificar el recorrido completo en una sesión autenticada de navegador.
-- [ ] Alinear la fecha efectiva al editar la temporalidad de periodos que comienzan hoy o después.
-- [ ] Definir el tratamiento de desactivaciones con personal vigente y reservas futuras.
+- [x] Alinear la fecha efectiva al editar la temporalidad de periodos que comienzan hoy o después.
+- [x] Bloquear bajas con personal vigente, apoyos o reservas futuras y permitir la baja con historial cerrado.
+- [x] Identificar homónimos por ID y validar los errores por acción y campo.
 - [ ] Antes de abrir a más perfiles, delimitar acceso a los motivos de ausencia y a las operaciones laborales. Actualmente se aplica la autenticación general del módulo.

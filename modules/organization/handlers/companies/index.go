@@ -59,5 +59,17 @@ GROUP BY e.id`)
 		}
 		rows = append(rows, row)
 	}
-	return inertia.Render("organization/companies/Index", inertia.Props{"companies": rows})
+	summary, err := db.SelectOne[struct {
+		Brands    int64 `json:"brands"`
+		Employees int64 `json:"employees"`
+	}](r, `SELECT
+    (SELECT count(DISTINCT marca_id) FROM sede_marca WHERE activo) AS brands,
+    (SELECT count(DISTINCT a.empleado_id)
+     FROM asignaciones a JOIN empleados e ON e.id = a.empleado_id
+     WHERE e.activo AND a.activo
+       AND daterange(a.fecha_inicio, a.fecha_fin, '[]') @> (now() AT TIME ZONE 'America/Bogota')::date) AS employees`)
+	if err != nil {
+		return web.Fail(err)
+	}
+	return inertia.Render("organization/companies/Index", inertia.Props{"companies": rows, "summary": summary})
 }

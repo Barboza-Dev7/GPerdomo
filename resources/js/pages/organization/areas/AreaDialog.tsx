@@ -27,7 +27,10 @@ export default function AreaDialog({ area, onSaved }: Props) {
     return (
         <>
             {recentlySuccessful && (
-                <div role="status" className="fixed right-8 bottom-8 z-50 rounded-xl bg-navy px-5 py-3 text-base text-surface shadow-lg">
+                <div
+                    role="status"
+                    className="fixed right-8 bottom-8 z-50 rounded-xl bg-navy px-5 py-3 text-base text-surface shadow-lg"
+                >
                     Área {area ? 'actualizada' : 'creada'} correctamente.
                 </div>
             )}
@@ -50,7 +53,11 @@ export default function AreaDialog({ area, onSaved }: Props) {
                         event.preventDefault();
                         if (processing) return;
                         const name = data.name.trim().replace(/\s+/gu, ' ').toUpperCase();
-                        transform((values) => ({ ...values, name, description: formatDescription(values.description) }));
+                        transform((values) => ({
+                            ...values,
+                            name,
+                            description: formatDescription(values.description),
+                        }));
                         const url = '/organizacion/areas';
                         if (area) {
                             put(`${url}/${area.id}`, {

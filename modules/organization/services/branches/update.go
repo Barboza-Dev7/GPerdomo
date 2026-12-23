@@ -4,10 +4,10 @@ import (
 	"context"
 
 	"go.laravel.com/db"
-	"go.laravel.com/model"
 
 	"app/modules/organization/models"
 	requests "app/modules/organization/requests/branches"
+	"app/modules/organization/services/positions"
 	"app/services/files"
 )
 
@@ -27,6 +27,6 @@ func Update(ctx context.Context, branch *models.Branch, form requests.Save) erro
 		if form.Photo != nil || form.RemovePhoto {
 			values["foto"] = path
 		}
-		return model.Update(ctx, branch, values)
+		return positions.UpdateCatalog(ctx, branch, values)
 	})
 }

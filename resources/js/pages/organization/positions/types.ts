@@ -25,7 +25,12 @@ export interface Catalog {
     positions: Position[];
     companies: Option[];
     branches: (Option & { company_id: number })[];
-    job_titles: (Option & { area_id: number; area: string; department: string | null })[];
+    job_titles: (Option & {
+        area_id: number;
+        area: string;
+        department_id?: number | null;
+        department: string | null;
+    })[];
     branch_areas: { branch_id: number; area_id: number }[];
 }
 export interface Node {

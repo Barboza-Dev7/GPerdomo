@@ -23,8 +23,9 @@ const card = 'min-w-0 rounded-[1em] border border-border/60 bg-surface p-[1.3em]
 
 export default function BranchSettings({ settings, url }: { settings: BranchConfiguration; url: string }) {
     const form = useRef<HTMLFormElement>(null);
-    const { data, setData, isDirty, processing, patch, errors, clearErrors, setDefaults, recentlySuccessful } =
-        useForm(selection(settings));
+    const { data, setData, isDirty, processing, patch, errors, clearErrors, setDefaults, recentlySuccessful } = useForm(
+        selection(settings),
+    );
 
     useEffect(() => {
         if (!isDirty) return;
@@ -95,7 +96,9 @@ export default function BranchSettings({ settings, url }: { settings: BranchConf
                                                 <span>
                                                     {item.name}
                                                     {!item.active && (
-                                                        <small className="block font-normal text-muted">Inactiva en el catálogo</small>
+                                                        <small className="block font-normal text-muted">
+                                                            Inactiva en el catálogo
+                                                        </small>
                                                     )}
                                                 </span>
                                             </span>
@@ -104,12 +107,17 @@ export default function BranchSettings({ settings, url }: { settings: BranchConf
                                             const next = active.filter((entry) =>
                                                 entry.id === item.id ? checked : data[key].includes(entry.id),
                                             );
-                                            setData(key, next.map((entry) => entry.id));
+                                            setData(
+                                                key,
+                                                next.map((entry) => entry.id),
+                                            );
                                             clearErrors(key);
                                         }}
                                     />
                                 ))}
-                                {!options.length && <p className="font-normal text-muted">Sin opciones activas en el catálogo.</p>}
+                                {!options.length && (
+                                    <p className="font-normal text-muted">Sin opciones activas en el catálogo.</p>
+                                )}
                             </div>
                             <FieldError error={errors[key]} />
                         </section>
@@ -122,11 +130,16 @@ export default function BranchSettings({ settings, url }: { settings: BranchConf
                     {groups.map(({ key, label }) => (
                         <div key={key} className="flex min-w-0 flex-wrap items-center gap-2 text-[0.9em]">
                             <dt className="mr-1 font-semibold text-muted">{label}</dt>
-                            {settings[key].filter((item) => item.active && data[key].includes(item.id)).map((item) => (
-                                <dd key={item.id} className="rounded-lg bg-primary-tint px-2.5 py-1 font-bold wrap-anywhere text-link">
-                                    {item.name}
-                                </dd>
-                            ))}
+                            {settings[key]
+                                .filter((item) => item.active && data[key].includes(item.id))
+                                .map((item) => (
+                                    <dd
+                                        key={item.id}
+                                        className="rounded-lg bg-primary-tint px-2.5 py-1 font-bold wrap-anywhere text-link"
+                                    >
+                                        {item.name}
+                                    </dd>
+                                ))}
                             {!data[key].length && <dd className="text-muted">Ninguna</dd>}
                         </div>
                     ))}
@@ -136,10 +149,19 @@ export default function BranchSettings({ settings, url }: { settings: BranchConf
                 <span role="status" className="mr-auto font-medium text-muted">
                     {isDirty ? 'Cambios sin guardar' : recentlySuccessful && 'Configuración guardada correctamente.'}
                 </span>
-                <Button disabled={!isDirty || processing} onClick={() => restore(settings)} className="disabled:cursor-default disabled:opacity-60">
+                <Button
+                    disabled={!isDirty || processing}
+                    onClick={() => restore(settings)}
+                    className="disabled:cursor-default disabled:opacity-60"
+                >
                     Descartar cambios
                 </Button>
-                <Button variant="primary" type="submit" disabled={!isDirty || processing} className="disabled:cursor-default!">
+                <Button
+                    variant="primary"
+                    type="submit"
+                    disabled={!isDirty || processing}
+                    className="disabled:cursor-default!"
+                >
                     {processing ? 'Guardando…' : 'Guardar configuración'}
                 </Button>
             </div>

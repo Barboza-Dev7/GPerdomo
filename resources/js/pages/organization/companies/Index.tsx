@@ -14,12 +14,17 @@ import EmptyState from '../../../components/Tables/EmptyState';
 import CompanyDialog from './CompanyDialog';
 import type { Company } from './types';
 
-function Summary({ companies }: { companies: Company[] }) {
+interface Props {
+    companies: Company[];
+    summary: { brands: number; employees: number };
+}
+
+function Summary({ companies, summary }: Props) {
     const stats = [
         { icon: 'building', label: 'Empresas activas', value: companies.filter((e) => e.active).length },
         { icon: 'pin', label: 'Sedes asociadas', value: companies.reduce((sum, c) => sum + c.branch_count, 0) },
-        { icon: 'tag', label: 'Marcas relacionadas', value: 0 },
-        { icon: 'team', label: 'Empleados asignados', value: 0 },
+        { icon: 'tag', label: 'Marcas relacionadas', value: summary.brands },
+        { icon: 'team', label: 'Empleados asignados', value: summary.employees },
     ] as const;
 
     return <SummaryCards stats={stats} />;
@@ -96,7 +101,7 @@ function CompanyList({ companies, onEdit }: { companies: Company[]; onEdit: (com
     );
 }
 
-export default function Index({ companies }: { companies: Company[] }) {
+export default function Index({ companies, summary }: Props) {
     const [dialog, setDialog] = useState<{ key: number; company?: Company }>({ key: 0 });
     const openDialog = (company?: Company) => setDialog((prev) => ({ key: prev.key + 1, company }));
 
@@ -116,7 +121,7 @@ export default function Index({ companies }: { companies: Company[] }) {
                     </Button>
                 }
             />
-            <Summary companies={companies} />
+            <Summary companies={companies} summary={summary} />
             <CompanyList companies={companies} onEdit={openDialog} />
             {dialog.key > 0 && <CompanyDialog key={dialog.key} company={dialog.company} />}
         </div>

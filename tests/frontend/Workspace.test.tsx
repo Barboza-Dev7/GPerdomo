@@ -3,10 +3,31 @@ import { router } from '@inertiajs/react';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { expect, test, vi } from 'vite-plus/test';
+import Sidebar from '../../resources/js/components/Panel/Sidebar';
 import Workspace from '../../resources/js/components/Panel/Workspace';
 import { useTabs } from '../../resources/js/components/Panel/useTabs';
 import type { Tab } from '../../resources/js/components/Panel/tabs';
 import type { ReactElement } from 'react';
+
+test('keeps the parent module selected across organization tabs and details', () => {
+    const container = document.createElement('div');
+    const root = createRoot(container);
+    function selected(active: Tab) {
+        flushSync(() => root.render(<Sidebar active={active} visit={vi.fn()} expanded={false} toggle={vi.fn()} />));
+        return Array.from(container.querySelectorAll('[aria-current]'), (button) => button.getAttribute('aria-label'));
+    }
+    try {
+        expect(selected('organization/Index')).toEqual(['Organización']);
+        expect(selected('organization/companies/Index')).toEqual(['Organización']);
+        expect(selected('organization/branches/Show:5')).toEqual(['Organización']);
+        expect(selected('organization/positions/Show:8')).toEqual(['Organización']);
+        expect(selected('organization/assignments/History:2')).toEqual(['Organización']);
+        expect(selected('Dashboard')).toEqual(['Panel general']);
+        expect(selected('Profile')).toEqual([]);
+    } finally {
+        root.unmount();
+    }
+});
 
 function BrokenPage(): never {
     throw new Error('Test render error');

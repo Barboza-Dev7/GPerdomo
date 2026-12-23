@@ -8,10 +8,12 @@ import (
 
 func (c Change) hire(ctx context.Context) error {
 	if !valid(c.Start) || c.Start > c.today {
-		return Invalid("Indica una fecha de ingreso hasta hoy.")
+		return Invalid{"start", "Indica una fecha de ingreso hasta hoy."}
 	}
-	if err := require(ctx, "Selecciona una empresa activa y revisa que no exista otra vinculación en el periodo.", `EXISTS(SELECT 1 FROM empresas WHERE id=? AND activa)
-AND NOT EXISTS(SELECT 1 FROM vinculaciones_laborales WHERE empleado_id=? AND (fecha_retiro IS NULL OR fecha_retiro>?::date))`, c.Company, c.Employee, c.Start); err != nil {
+	if err := require(ctx, "company", "Selecciona una empresa activa.", "EXISTS(SELECT 1 FROM empresas WHERE id=? AND activa)", c.Company); err != nil {
+		return err
+	}
+	if err := require(ctx, "start", "El ingreso coincide con otra vinculación.", "NOT EXISTS(SELECT 1 FROM vinculaciones_laborales WHERE empleado_id=? AND (fecha_retiro IS NULL OR fecha_retiro>?::date))", c.Employee, c.Start); err != nil {
 		return err
 	}
 	_, err := db.Exec(ctx, "INSERT INTO vinculaciones_laborales(empleado_id,empresa_id,fecha_ingreso,creado_por_id) VALUES(?,?,?,?)", c.Employee, c.Company, c.Start, c.Author)
@@ -20,9 +22,9 @@ AND NOT EXISTS(SELECT 1 FROM vinculaciones_laborales WHERE empleado_id=? AND (fe
 
 func (c Change) leave(ctx context.Context) error {
 	if !valid(c.Start) || c.Start > c.today || c.Reason == "" {
-		return Invalid("Indica el primer día fuera de la empresa hasta hoy y el motivo.")
+		return Invalid{"start", "Indica el primer día fuera de la empresa hasta hoy y el motivo."}
 	}
-	if err := require(ctx, "Revisa la vinculación. El retiro debe ser posterior al ingreso.", `EXISTS(SELECT 1 FROM vinculaciones_laborales WHERE empleado_id=? AND id=? AND fecha_retiro IS NULL AND fecha_ingreso<?::date)`, c.Employee, c.ID, c.Start); err != nil {
+	if err := require(ctx, "start", "Revisa la vinculación. El retiro debe ser posterior al ingreso.", `EXISTS(SELECT 1 FROM vinculaciones_laborales WHERE empleado_id=? AND id=? AND fecha_retiro IS NULL AND fecha_ingreso<?::date)`, c.Employee, c.ID, c.Start); err != nil {
 		return err
 	}
 	rows, err := db.Select[Period](ctx, periodSQL+" WHERE a.empleado_id=? AND a.activo AND (a.fecha_fin IS NULL OR a.fecha_fin>=?::date)", c.Employee, c.Start)

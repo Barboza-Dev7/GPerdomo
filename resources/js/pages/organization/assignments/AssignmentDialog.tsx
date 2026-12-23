@@ -44,7 +44,7 @@ export default function AssignmentDialog({ nodes = [], employee, history, catalo
         end: operational ? date + 'T17:00' : closing ? date : (a?.end ?? ''),
         reason: '',
         temporary: a?.temporary ?? false,
-        effective: date,
+        effective: editing && a && a.start >= today ? '' : date,
         replacement: 0,
         version: a?.version ?? '',
         source: a?.id ?? 0,
@@ -74,6 +74,7 @@ export default function AssignmentDialog({ nodes = [], employee, history, catalo
             <select
                 className={fieldStyle}
                 name={key}
+                aria-invalid={!!errors[key]}
                 required={required}
                 value={items.some((item) => item.id === data[key]) ? data[key] : ''}
                 onChange={(e) => setData(key, Number(e.target.value))}
@@ -85,26 +86,38 @@ export default function AssignmentDialog({ nodes = [], employee, history, catalo
                     </option>
                 ))}
             </select>
+            <FieldError error={errors[key]} />
         </label>
     );
     const branches = catalog.branches
-        .filter((b) => b.active)
+        .filter((b) => b.active && catalog.companies.some((c) => c.id === b.company_id && c.active))
         .map((b) => ({ ...b, name: catalog.companies.find((c) => c.id === b.company_id)?.name + ' · ' + b.name }));
     const scope = useScope(catalog);
-    const available = catalog.positions.filter(
+    const enabled = catalog.positions.filter(
         (p) =>
             p.active &&
-            scope.matches(p) &&
-            p.id !== a?.position &&
+            (p.coverage === 'grupo' ||
+                catalog.companies.some(
+                    (c) =>
+                        c.active &&
+                        p.companies.includes(c.id) &&
+                        (!catalog.branches.some((b) => b.company_id === c.id && p.branches.includes(b.id)) ||
+                            branches.some((b) => b.company_id === c.id && p.branches.includes(b.id))),
+                )) &&
+            (!p.company_id || catalog.companies.some((c) => c.active && c.id === p.company_id)) &&
+            (!p.branch_id || branches.some((b) => b.id === p.branch_id)) &&
             catalog.job_titles.some(
                 (t) =>
-                    t.id === p.job_title_id &&
                     t.active &&
+                    t.id === p.job_title_id &&
                     (!p.branch_id ||
                         catalog.branch_areas.some((b) => b.branch_id === p.branch_id && b.area_id === t.area_id)),
-            ) &&
-            (!p.company_id || catalog.companies.some((c) => c.active && c.id === p.company_id)) &&
-            (!p.branch_id || catalog.branches.some((b) => b.active && b.id === p.branch_id)) &&
+            ),
+    );
+    const available = enabled.filter(
+        (p) =>
+            scope.matches(p) &&
+            p.id !== a?.position &&
             !p.reservations?.some((r) => (!data.end || r.start <= data.end) && (!r.end || r.end >= data.start)),
     );
     const primary = periods.find(
@@ -178,6 +191,7 @@ export default function AssignmentDialog({ nodes = [], employee, history, catalo
                         required
                         max={['vinculaciones', 'retiros'].includes(action) ? today : undefined}
                         name="start"
+                        error={errors.start}
                         value={data.start}
                         onChange={(e) => setData('start', e.target.value)}
                     />
@@ -189,6 +203,7 @@ export default function AssignmentDialog({ nodes = [], employee, history, catalo
                         required={operational || closing || data.temporary}
                         min={assign || operational ? data.start : a?.start}
                         name="end"
+                        error={errors.end}
                         value={data.end}
                         onChange={(e) => setData('end', e.target.value)}
                     />
@@ -262,12 +277,14 @@ export default function AssignmentDialog({ nodes = [], employee, history, catalo
                         Al terminar este periodo, la principal anterior se retomará si sigue vigente.
                     </p>
                 )}
-                {(action === 'principal' || (editing && a?.temporary !== data.temporary)) && (
+                {(action === 'principal' || (editing && a && a.start < today && a.temporary !== data.temporary)) && (
                     <TextField
                         label="Fecha efectiva del cambio"
                         type="date"
                         required
                         min={date}
+                        name="effective"
+                        error={errors.effective}
                         value={data.effective}
                         onChange={(e) => setData('effective', e.target.value)}
                     />
@@ -306,13 +323,15 @@ export default function AssignmentDialog({ nodes = [], employee, history, catalo
                     select(
                         'Puesto a cubrir',
                         'destination',
-                        catalog.positions.filter((p) => p.active && p.id !== a?.position),
+                        enabled.filter((p) => p.id !== a?.position),
                     )}
                 {action === 'ausencias' && (
                     <label className="block">
                         Tipo de ausencia
                         <select
                             className={fieldStyle}
+                            name="kind"
+                            aria-invalid={!!errors.kind}
                             value={data.kind}
                             onChange={(e) => setData('kind', e.target.value)}
                         >
@@ -320,6 +339,7 @@ export default function AssignmentDialog({ nodes = [], employee, history, catalo
                                 <option key={t}>{t}</option>
                             ))}
                         </select>
+                        <FieldError error={errors.kind} />
                     </label>
                 )}
                 {movement && (
@@ -337,13 +357,15 @@ export default function AssignmentDialog({ nodes = [], employee, history, catalo
                     ['retiros', 'reversiones', 'anulaciones', 'finalizaciones'].includes(action)) && (
                     <TextArea
                         label="Motivo"
+                        name="reason"
+                        error={errors.reason}
                         required
                         maxLength={500}
                         value={data.reason}
                         onChange={(e) => setData('reason', e.target.value)}
                     />
                 )}
-                <FieldError error={Object.values(errors)[0]} />
+                <FieldError error={'form' in errors ? String(errors.form) : undefined} />
             </form>
         </SideModal>
     );

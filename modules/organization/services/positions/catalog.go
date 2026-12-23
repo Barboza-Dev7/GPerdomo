@@ -35,12 +35,13 @@ type Branch struct {
 	Active    bool   `json:"active"`
 }
 type JobTitle struct {
-	ID         int64   `json:"id"`
-	Name       string  `json:"name"`
-	AreaID     int64   `json:"area_id" db:"area_id"`
-	Area       string  `json:"area"`
-	Department *string `json:"department"`
-	Active     bool    `json:"active"`
+	ID           int64   `json:"id"`
+	Name         string  `json:"name"`
+	AreaID       int64   `json:"area_id" db:"area_id"`
+	Area         string  `json:"area"`
+	DepartmentID *int64  `json:"department_id" db:"departamento_id"`
+	Department   *string `json:"department"`
+	Active       bool    `json:"active"`
 }
 type BranchArea struct {
 	BranchID int64 `json:"branch_id" db:"sede_id"`
@@ -96,7 +97,7 @@ func Load(ctx context.Context) (Catalog, error) {
 	if err != nil {
 		return c, err
 	}
-	c.JobTitles, err = db.Select[JobTitle](ctx, `SELECT c.id,c.nombre AS name,c.area_id,a.nombre AS area,d.nombre AS department,
+	c.JobTitles, err = db.Select[JobTitle](ctx, `SELECT c.id,c.nombre AS name,c.area_id,c.departamento_id,a.nombre AS area,d.nombre AS department,
  (c.activo AND a.activo AND COALESCE(d.activo,true)) AS active
  FROM cargos c JOIN areas a ON a.id=c.area_id LEFT JOIN departamentos d ON d.id=c.departamento_id ORDER BY c.nombre,c.id`)
 	if err != nil {

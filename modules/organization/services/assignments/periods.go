@@ -5,6 +5,8 @@ import (
 	"encoding/json/v2"
 
 	"go.laravel.com/db"
+
+	"app/modules/organization/services/positions"
 )
 
 type Period struct {
@@ -31,7 +33,7 @@ func (c Change) current(ctx context.Context, id int64) (Period, error) {
 		return Period{}, err
 	}
 	if len(rows) == 0 {
-		return Period{}, Invalid("La asignación no está disponible para este empleado.")
+		return Period{}, Invalid{"form", "La asignación no está disponible para este empleado."}
 	}
 	return rows[0], nil
 }
@@ -48,13 +50,16 @@ SELECT puesto_id,?,?,jsonb_build_object('operacion',txid_current(),'motivo',?::t
 
 func (c Change) assign(ctx context.Context, old *Period) error {
 	if !valid(c.Start) {
-		return Invalid("Indica una fecha de inicio.")
+		return Invalid{"start", "Indica una fecha de inicio."}
 	}
 	var previous int64
 	var oldEnd string
 	if old != nil {
-		if c.Reason == "" || c.Start < c.today || c.Start <= old.Start || old.Position == c.Position || old.End != "" && c.Start > old.End {
-			return Invalid("Indica un motivo, otro puesto y una fecha vigente posterior al inicio.")
+		if old.Position == c.Position {
+			return Invalid{"position", "Selecciona otro puesto."}
+		}
+		if c.Reason == "" || c.Start < c.today || c.Start <= old.Start || old.End != "" && c.Start > old.End {
+			return Invalid{"start", "Indica un motivo, otro puesto y una fecha vigente posterior al inicio."}
 		}
 		previous, oldEnd = old.ID, old.End
 		c.Temporary = old.Temporary
@@ -66,25 +71,22 @@ func (c Change) assign(ctx context.Context, old *Period) error {
 		}
 	}
 	if !validEnd(c.Start, c.End, c.Temporary) {
-		return Invalid("Revisa el fin del periodo. Las asignaciones temporales necesitan una fecha final.")
+		return Invalid{"end", "Revisa el fin del periodo. Las asignaciones temporales necesitan una fecha final."}
 	}
 	rows, err := db.Select[struct{ ID int64 }](ctx, `INSERT INTO asignaciones(empleado_id,vinculacion_laboral_id,puesto_id,fecha_inicio,fecha_fin,principal,temporal,estructura_cargo,creado_por_id,traslado_desde_id,fin_anterior)
 SELECT v.empleado_id,v.id,p.id,?::date,NULLIF(?::text,'')::date,
 NOT EXISTS(SELECT 1 FROM asignaciones x WHERE x.empleado_id=v.empleado_id AND x.activo AND x.principal AND daterange(x.fecha_inicio,x.fecha_fin,'[]') @> ?::date),?,
 jsonb_build_object('cargo',c.nombre,'area',ar.nombre,'departamento',d.nombre,'puesto',p.nombre,'origen','alta'),?,nullif(?::bigint,0),nullif(?::text,'')::date
 FROM vinculaciones_laborales v JOIN empresas e ON e.id=v.empresa_id AND e.activa
-JOIN puestos p ON p.id=? AND p.activo JOIN cargos c ON c.id=p.cargo_id AND c.activo JOIN areas ar ON ar.id=c.area_id AND ar.activo
+JOIN puestos p ON p.id=? AND p.id IN (`+positions.EnabledPosition+`) JOIN cargos c ON c.id=p.cargo_id AND c.activo JOIN areas ar ON ar.id=c.area_id AND ar.activo
 LEFT JOIN departamentos d ON d.id=c.departamento_id
-WHERE v.empleado_id=? AND v.fecha_retiro IS NULL AND v.fecha_ingreso<=?::date AND coalesce(d.activo,true)
-AND (p.empresa_id IS NULL OR EXISTS(SELECT 1 FROM empresas WHERE id=p.empresa_id AND activa))
-AND (p.sede_id IS NULL OR EXISTS(SELECT 1 FROM sedes s JOIN sede_area sa ON sa.sede_id=s.id WHERE s.id=p.sede_id AND s.activa AND sa.activo AND sa.area_id=c.area_id))
-AND (p.cobertura='grupo' OR EXISTS(SELECT 1 FROM puesto_empresa pe JOIN empresas co ON co.id=pe.empresa_id WHERE pe.puesto_id=p.id AND co.activa))
+WHERE v.empleado_id=? AND v.fecha_retiro IS NULL AND v.fecha_ingreso<=?::date
 RETURNING id`, c.Start, c.End, c.Start, c.Temporary, c.Author, previous, oldEnd, c.Position, c.Employee, c.Start)
 	if err != nil {
 		return err
 	}
 	if len(rows) == 0 {
-		return Invalid("Revisa la vinculación, el ingreso y la habilitación del puesto, cargo, área y sede.")
+		return Invalid{"position", "Revisa la vinculación, el ingreso y la habilitación del puesto, cargo, área y sede."}
 	}
 	return c.audit(ctx, Period{}, rows[0].ID)
 }

@@ -2,7 +2,7 @@
 
 22 de diciembre de 2026 · Base revisada `2a353ac` · [Índice](README.md) · [Reglas de asignaciones](asignaciones.md) · [Checklist de implementación](asignaciones-checklist.md)
 
-**Dictamen.** La revisión detectó tres fallos de navegación y se corrigieron los tres. Recomiendo mantener abierto el cierre funcional hasta resolver la discrepancia de fechas, validar qué ocurre al desactivar catálogos con ocupación y corregir los indicadores provisionales. El uso por perfiles con distintos permisos necesita controles de acceso antes de ampliar el despliegue.
+**Seguimiento.** Se corrigieron la navegación, los indicadores de Empresas, la edición de temporalidad, las bajas con ocupación y los filtros por identificador. Sigue pendiente delimitar el acceso por perfil.
 
 No se cambiaron reglas de negocio, datos de desarrollo, rutas ni migraciones. Se consultó PostgreSQL local en modo de solo lectura. Todas las escrituras de prueba usaron copias de pruebas y transacciones reversibles.
 
@@ -36,7 +36,7 @@ Las tres reproducciones fallaban antes de la corrección y pasan después. Está
 | Pantalla o grupo | Qué se revisó | Observación |
 | --- | --- | --- |
 | Panel de Organización y Organigrama | Tarjetas, totales y destino de enlaces | Organigrama queda sin enlace por decisión de producto. La ruta directa sigue autenticada y disponible. |
-| Empresas | Alta, edición, columnas, puestos y personal | [Dos indicadores](../resources/js/pages/organization/companies/Index.tsx) muestran cero fijo para marcas relacionadas y empleados asignados. Las cifras de puestos y ocupación de cada fila sí proceden del servidor. |
+| Empresas | Alta, edición, columnas, puestos y personal | Los [indicadores](../resources/js/pages/organization/companies/Index.tsx) de marcas y empleados ahora reciben los totales del servidor. |
 | Marcas | Buscar, limpiar, seleccionar estado y crear | Nueva marca permanece en la barra de la tabla. La cabecera es el patrón predominante en los otros catálogos. |
 | Sedes y ficha | Listado, General, Configuración y Personal | Empresas y Sedes carecen de buscador y filtro de estado en sus listados. Personal distingue base, cobertura y vacantes. |
 | Áreas y departamentos, Cargos | Catálogos, área seleccionada, buscadores y estado | La búsqueda de Áreas normaliza tildes. Cargos convierte a mayúsculas y conserva las tildes. |
@@ -92,29 +92,19 @@ El tamaño de esta muestra limita las conclusiones. Las claves foráneas comprue
 
 ### Desactivaciones
 
-[TestDeactivationWithOccupiedPosition](../tests/feature/organization/assignments/audit_test.go) crea una persona vinculada con una plaza ocupada. Envía cada edición por HTTP y verifica los estados en PostgreSQL. Reactiva cada catálogo antes del siguiente intento.
+[TestDeactivationWithOccupiedPosition](../tests/feature/organization/assignments/audit_test.go) crea una persona vinculada con una plaza ocupada. Envía cada edición por HTTP y verifica los estados en PostgreSQL. También comprueba una baja con historial cerrado y otra con una reserva futura.
 
 | Desactivación | Resultado observado |
 | --- | --- |
 | Empleado con vinculación abierta | Error de validación en `active`. El empleado sigue activo. |
 | Puesto ocupado | Error de validación en `active`. El puesto sigue activo. |
-| Empresa, sede, área, departamento o cargo | Se guardan los cinco cambios de forma independiente. En cada caso el puesto sigue activo y el listado mantiene una asignación vigente. |
+| Empresa, sede, área, departamento o cargo | Error en `active` cuando la baja afecta al puesto ocupado. |
 
-Esta prueba caracteriza el comportamiento actual. Para conservar el historial conviene distinguir una referencia histórica de una ocupación vigente o una reserva futura. Definir si se bloquea la baja o se advierte mostrando el impacto. No realizar cierres laborales en cascada sin una decisión explícita.
+El [criterio de desactivación](asignaciones.md#desactivación-de-catálogos) permite conservar vacantes e historial. La prueba de contención incluye una baja de empresa concurrente con una vinculación.
 
 ### Fecha efectiva al editar la temporalidad
 
-**Prioridad alta.** [AssignmentDialog](../resources/js/pages/organization/assignments/AssignmentDialog.tsx) permite seleccionar una fecha efectiva al cambiar la temporalidad. [Change.edit](../modules/organization/services/assignments/changes.go) divide el periodo únicamente si comenzó antes de hoy. En los demás casos actualiza todo el periodo.
-
-El 22 de diciembre de 2026 se solicitó pasar a temporal el día 26 con fin el 1 de enero. La prueba usa fechas relativas al día de Bogotá.
-
-| Inicio de la asignación | Inicio temporal solicitado | Inicio temporal guardado |
-| --- | --- | --- |
-| 21 de diciembre | 26 de diciembre | 26 de diciembre |
-| 22 de diciembre | 26 de diciembre | 22 de diciembre |
-| 24 de diciembre | 26 de diciembre | 24 de diciembre |
-
-La prueba `TestTemporaryChangeEffectiveDateAudit` reproduce estos resultados. Al corregirlo, exigir que los tres casos respeten el día solicitado o impedir seleccionar una fecha que se vaya a ignorar. Mantener el periodo inicial hasta la víspera si se permite el cambio futuro.
+`TestTemporaryChangeEffectiveDateAudit` comprueba tres inicios relativos a hoy en Bogotá. Con inicio anterior se divide el periodo en la fecha elegida y se conserva el tramo previo. Para hoy o futuro, se mantiene el registro original y se modifica desde el inicio. Se rechaza una fecha distinta. [Dialog.test.tsx](../tests/frontend/organization/assignments/Dialog.test.tsx) comprueba la visibilidad del campo.
 
 ## Concurrencia y rendimiento
 
@@ -142,7 +132,7 @@ Son referencias locales, sin umbral de aceptación. El tamaño de las respuestas
 - [Ficha de puesto](../modules/organization/handlers/positions/show.go) carga catálogo y reservas, árbol, listado de empleados, ocupaciones y eventos para consultar una sola plaza. Priorizar la carga de datos por sección.
 - [Ficha de sede](../modules/organization/handlers/branches/show.go) calcula Personal también al abrir General o Configuración. Medir el ahorro de consultarlo solo cuando se necesite.
 - Los listados revisados cargan colecciones en conjunto y filtran en React. No se observó una consulta individual por cada fila en los recorridos principales. Evaluar paginación en servidor manteniendo los totales globales y el alcance de las asignaciones secundarias.
-- [ScopeFilters](../resources/js/pages/organization/assignments/ScopeFilters.tsx) compara etiquetas y recorre catálogos al filtrar. Nombres repetidos entre empresas o áreas pueden mezclar resultados. Probar homónimos y emplear identificadores estables. En jerarquía, indexar los hijos por superior si aumenta el número de plazas.
+- Los filtros comparan identificadores y distinguen homónimos. La prueba de React cubre los seis selectores.
 
 ### Reutilización
 
@@ -170,10 +160,10 @@ Para generar la muestra visual, después de compilar, indicar una carpeta tempor
 
 ## Pendientes de cierre
 
-- [ ] **Alta.** Alinear la fecha efectiva del formulario y el servicio. Actualizar las expectativas de caracterización al corregirlo.
+- [x] Alinear la edición de temporalidad y las pruebas de los tres inicios.
 - [ ] **Alta antes de ampliar usuarios.** Las [rutas](../modules/organization/routes/web.go) requieren autenticación general. Delimitar lectura de datos personales y motivos de ausencia, escritura laboral y alcance por empresa y sede. La baja laboral y la cuenta son independientes. El diseño de acceso se mantiene aplazado.
-- [ ] **Alta.** Resolver el criterio de desactivación con ocupaciones actuales y futuras. Probar también una alta concurrente con la baja.
-- [ ] **Media.** Sustituir los ceros fijos de Empresas tras definir si los totales cuentan personas únicas y marcas distintas o relaciones por cobertura.
-- [ ] **Media.** Corregir desbordamientos, probar homónimos, unificar búsqueda y revisar la posición del botón de Marcas.
+- [x] Proteger las dependencias operativas y comprobar la contención con una baja.
+- [x] **Media.** Empresas cuenta cada marca con relación activa en alguna sede una sola vez y cada empleado activo con asignación vigente en la fecha de Bogotá una sola vez.
+- [ ] **Media.** Corregir desbordamientos, unificar búsqueda y revisar la posición del botón de Marcas.
 - [ ] **Verificación.** Recorrer en navegador autenticado alta, edición, regreso, cierre, atrás y adelante. En dos sesiones competir por la misma plaza y comprobar un único resultado persistido.
 - [ ] **Mantenimiento.** Revisar el volumen enviado por las fichas, la duplicación de consultas y los 13 archivos pendientes de formato en un cambio separado.

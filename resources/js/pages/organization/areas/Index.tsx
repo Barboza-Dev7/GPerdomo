@@ -60,8 +60,13 @@ export default function Index({ areas }: { areas: Area[] }) {
                 {selected ? (
                     <AreaDetails key={selected.id} area={selected} onEdit={() => openDialog(selected)} />
                 ) : (
-                    <p role="status" className="rounded-[1em] border border-border bg-surface p-8 text-center text-muted">
-                        {areas.length ? 'No hay áreas que coincidan con la búsqueda.' : 'Usa «Nueva área» para crear la primera área.'}
+                    <p
+                        role="status"
+                        className="rounded-[1em] border border-border bg-surface p-8 text-center text-muted"
+                    >
+                        {areas.length
+                            ? 'No hay áreas que coincidan con la búsqueda.'
+                            : 'Usa «Nueva área» para crear la primera área.'}
                     </p>
                 )}
             </div>

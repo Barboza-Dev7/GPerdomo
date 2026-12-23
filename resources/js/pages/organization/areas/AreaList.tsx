@@ -32,7 +32,10 @@ export default function AreaList({ areas, selectedId, onSelect, query, onSearch 
                         onChange={(event) => onSearch(event.target.value)}
                     />
                 </label>
-                <button type="submit" className="cursor-pointer rounded-[0.75em] border border-border px-[0.8em] hover:bg-primary-soft">
+                <button
+                    type="submit"
+                    className="cursor-pointer rounded-[0.75em] border border-border px-[0.8em] hover:bg-primary-soft"
+                >
                     Buscar
                 </button>
             </form>

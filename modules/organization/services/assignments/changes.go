@@ -9,16 +9,19 @@ import (
 func (c Change) edit(ctx context.Context, a Period) error {
 	if c.Action == "finalizaciones" {
 		if !validEnd(a.Start, c.End, true) || c.End < shift(c.today, -1) || a.End != "" && c.End > a.End {
-			return Invalid("Indica el último día trabajado dentro del periodo.")
+			return Invalid{"end", "Indica el último día trabajado dentro del periodo."}
 		}
 		return c.close(ctx, a, shift(c.End, 1), false)
 	}
 	if !validEnd(a.Start, c.End, c.Temporary) || c.End != "" && c.End < c.today {
-		return Invalid("Revisa la fecha final o utiliza Finalizar.")
+		return Invalid{"end", "Revisa la fecha final o utiliza Finalizar."}
+	}
+	if c.Temporary != a.Temporary && a.Start >= c.today && c.Effective != "" && c.Effective != a.Start {
+		return Invalid{"form", "Esta asignación se edita desde su inicio. Actualiza el historial y vuelve a intentarlo."}
 	}
 	if c.Temporary != a.Temporary && a.Start < c.today {
 		if !valid(c.Effective) || c.Effective < c.today || a.End != "" && c.Effective > a.End || c.End != "" && c.Effective > c.End {
-			return Invalid("Selecciona una fecha de cambio dentro del periodo.")
+			return Invalid{"effective", "Selecciona una fecha de cambio dentro del periodo."}
 		}
 		return c.segment(ctx, a, c.Effective, a.Primary, c.Temporary, c.End)
 	}
@@ -31,7 +34,11 @@ func (c Change) edit(ctx context.Context, a Period) error {
 
 func (c Change) promote(ctx context.Context, a Period, day string) error {
 	if !valid(day) || day < c.today || day < a.Start || a.End != "" && day > a.End || a.Primary {
-		return Invalid("Elige una secundaria vigente en la fecha del cambio.")
+		field := "effective"
+		if c.Action != "principal" {
+			field = "replacement"
+		}
+		return Invalid{field, "Elige una secundaria vigente en la fecha del cambio."}
 	}
 	others, err := db.Select[Period](ctx, periodSQL+" WHERE a.empleado_id=? AND a.activo AND a.principal AND daterange(a.fecha_inicio,a.fecha_fin,'[]') @> ?::date", c.Employee, day)
 	if err != nil {
@@ -77,14 +84,14 @@ SELECT empleado_id,vinculacion_laboral_id,puesto_id,?,nullif(?::text,'')::date,?
 
 func (c Change) reverse(ctx context.Context, a Period) error {
 	if a.Previous == 0 || a.Start < c.today || c.Reason == "" {
-		return Invalid("Solo puedes revertir un traslado pendiente con motivo.")
+		return Invalid{"form", "Solo puedes revertir un traslado pendiente con motivo."}
 	}
 	rows, err := db.Select[Period](ctx, periodSQL+" WHERE a.id=? AND a.empleado_id=? AND a.activo AND a.fecha_fin=?::date-1", a.Previous, c.Employee, a.Start)
 	if err != nil {
 		return err
 	}
 	if len(rows) != 1 {
-		return Invalid("El origen cambió. Revisa el historial.")
+		return Invalid{"form", "El origen cambió. Revisa el historial."}
 	}
 	if err := c.close(ctx, a, a.Start, true); err != nil {
 		return err

@@ -4,10 +4,10 @@ import (
 	"context"
 
 	"go.laravel.com/db"
-	"go.laravel.com/model"
 
 	"app/modules/organization/models"
 	requests "app/modules/organization/requests/companies"
+	"app/modules/organization/services/positions"
 	"app/services/files"
 )
 
@@ -25,6 +25,6 @@ func Update(ctx context.Context, company *models.Company, form requests.Save) er
 		if form.Logo != nil || form.RemoveLogo {
 			values["logo"] = path
 		}
-		return model.Update(ctx, company, values)
+		return positions.UpdateCatalog(ctx, company, values)
 	})
 }

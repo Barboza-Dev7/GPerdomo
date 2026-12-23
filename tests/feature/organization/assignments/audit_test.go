@@ -18,6 +18,7 @@ import (
 	"app/modules/organization/models"
 	requests "app/modules/organization/requests/assignments"
 	"app/modules/organization/services/assignments"
+	"app/modules/organization/services/positions"
 	"app/tests"
 )
 
@@ -57,7 +58,7 @@ func TestAssignmentLockAcrossConnections(t *testing.T) {
 		t.Fatal("expected distinct sessions in the same test copy")
 	}
 	rollback := errors.New("rollback test transaction")
-	for _, action := range []string{"vinculaciones", "asignaciones", "ausencias"} {
+	for _, action := range []string{"vinculaciones", "asignaciones", "ausencias", "desactivar"} {
 		err := db.Transaction(ctx, func(holding context.Context) error {
 			if err := hire.Apply(holding); err != nil {
 				return err
@@ -66,6 +67,9 @@ func TestAssignmentLockAcrossConnections(t *testing.T) {
 			err := db.Transaction(pool.Context(holding), func(other context.Context) error {
 				if _, err := db.Exec(other, "SET LOCAL lock_timeout = '200ms'"); err != nil {
 					return err
+				}
+				if action == "desactivar" {
+					return positions.UpdateCatalog(other, &company, db.Values{"activa": false})
 				}
 				contender := hire
 				contender.Action = action
@@ -131,7 +135,7 @@ func TestDeactivationWithOccupiedPosition(t *testing.T) {
 	c.ActingAs(&u).PutJSON(fmt.Sprintf("%spuestos/%d", base, pos.ID), p).AssertInvalid("active")
 	c.AssertDatabaseHas("puestos", db.Values{"id": pos.ID, "activo": true})
 	c.AssertDatabaseHas("empleados", db.Values{"id": e.ID, "activo": true})
-	// Characterize each catalog separately, restoring it before the next case.
+
 	for _, item := range []struct {
 		table, flag string
 		url         string
@@ -143,19 +147,69 @@ func TestDeactivationWithOccupiedPosition(t *testing.T) {
 		{"sedes", "activa", fmt.Sprintf("sedes/%d", site.ID), data{"company_id": co.ID, "name": site.Name, "address": site.Address, "city": site.City, "department": site.Department}},
 		{"empresas", "activa", fmt.Sprintf("empresas/%d", co.ID), data{"legal_name": co.LegalName, "nit": co.NIT}},
 	} {
-		resource, _, _ := strings.Cut(item.url, "/")
-		if resource == "areas" {
-			resource = "areas-y-departamentos"
-		}
 		item.body["active"] = false
-		c.ActingAs(&u).PutJSON(base+item.url, item.body).AssertRedirect(base + resource)
-		c.AssertDatabaseHas(item.table, db.Values{item.flag: false})
-		c.ActingAs(&u).Get(base+"asignaciones").AssertProp("employees.0.current_assignments", 1)
-		c.ActingAs(&u).Get(base+"puestos").AssertProp("catalog.positions.0.active", true)
-		t.Logf("%s: occupation retained", item.url)
-		item.body["active"] = true
-		c.ActingAs(&u).PutJSON(base+item.url, item.body).AssertRedirect(base + resource)
+		c.ActingAs(&u).PutJSON(base+item.url, item.body).AssertInvalid("active")
 		c.AssertDatabaseHas(item.table, db.Values{item.flag: true})
+	}
+	c.ActingAs(&u).Get(base+"asignaciones").AssertProp("employees.0.current_assignments", 1)
+	h, err := assignments.Load(ctx, e.ID)
+	must(err)
+	day, err := time.Parse(time.DateOnly, h.Today)
+	must(err)
+	c.ActingAs(&u).From(history).PostJSON(fmt.Sprintf("%s/%d/finalizaciones", history, h.Periods[0].ID), data{"version": h.Periods[0].Version, "end": day.AddDate(0, 0, -1).Format(time.DateOnly), "reason": "Cierre"}).AssertRedirect(history)
+	siteURL := fmt.Sprintf("%ssedes/%d", base, site.ID)
+	body := data{"company_id": co.ID, "name": site.Name, "address": site.Address, "city": site.City, "department": site.Department, "active": false}
+	c.ActingAs(&u).PutJSON(siteURL, body).AssertRedirect(base + "sedes")
+	c.ActingAs(&u).PostJSON(history, data{"position": pos.ID, "start": h.Today}).AssertInvalid("position")
+	body["active"] = true
+	c.ActingAs(&u).PutJSON(siteURL, body).AssertRedirect(base + "sedes")
+	c.ActingAs(&u).From(history).PostJSON(history, data{"position": pos.ID, "start": day.AddDate(0, 0, 5).Format(time.DateOnly)}).AssertRedirect(history)
+	body["active"] = false
+	c.ActingAs(&u).PutJSON(siteURL, body).AssertInvalid("active")
+}
+
+func TestSharedCoverageRetainsOneActiveBranch(t *testing.T) {
+	c := tests.New(t)
+	ctx := c.Context()
+	user := c.Create(factories.User)
+	must := func(err error) {
+		t.Helper()
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	co := models.Company{LegalName: "GRUPO", NIT: "120"}
+	must(model.Create(ctx, &co))
+	area := models.Area{Name: "TALLER"}
+	must(model.Create(ctx, &area))
+	title := models.JobTitle{Name: "SUPERVISOR", AreaID: area.ID}
+	must(model.Create(ctx, &title))
+	pos := models.Position{Name: "SUPERVISOR", JobTitleID: title.ID, Coverage: "empresa", CompanyID: &co.ID, Active: true}
+	must(model.Create(ctx, &pos))
+	_, err := db.Exec(ctx, "INSERT INTO puesto_empresa(puesto_id,empresa_id) VALUES(?,?)", pos.ID, co.ID)
+	must(err)
+	var branches []models.Branch
+	for _, name := range []string{"CENTRO", "NORTE"} {
+		b := models.Branch{CompanyID: co.ID, Name: name, Department: "MAGDALENA", City: "SANTA MARTA", Address: "CALLE 1"}
+		must(model.Create(ctx, &b))
+		_, err := db.Exec(ctx, "INSERT INTO puesto_sede(puesto_id,empresa_id,sede_id) VALUES(?,?,?)", pos.ID, co.ID, b.ID)
+		must(err)
+		branches = append(branches, b)
+	}
+	employee := models.Employee{DocumentType: "CC", DocumentNumber: "101", FirstNames: "ANA", LastNames: "DÍAZ"}
+	must(model.Create(ctx, &employee))
+	path := fmt.Sprintf("/organizacion/empleados/%d/", employee.ID)
+	type data = map[string]any
+	history := path + "asignaciones"
+	c.ActingAs(&user).From(history).PostJSON(path+"vinculaciones", data{"company": co.ID, "start": "2020-01-01"}).AssertRedirect(history)
+	c.ActingAs(&user).From(history).PostJSON(history, data{"position": pos.ID, "start": "2020-01-01"}).AssertRedirect(history)
+	for i, b := range branches {
+		res := c.ActingAs(&user).PutJSON(fmt.Sprintf("/organizacion/sedes/%d", b.ID), data{"company_id": co.ID, "name": b.Name, "address": b.Address, "city": b.City, "department": b.Department, "active": false})
+		if i == 0 {
+			res.AssertRedirect("/organizacion/sedes")
+		} else {
+			res.AssertInvalid("active")
+		}
 	}
 }
 
@@ -188,7 +242,7 @@ func TestTemporaryChangeEffectiveDateAudit(t *testing.T) {
 	path := fmt.Sprintf("/organizacion/empleados/%d/", employee.ID)
 	list := path + "asignaciones"
 	c.ActingAs(&u).From(list).PostJSON(path+"vinculaciones", data{"company": company.ID, "start": date(-5)}).AssertRedirect(list)
-	// Characterize the current cutoff. Once the form and service agree, all three should honor day 4.
+
 	for _, sample := range []struct{ start, observed int }{{-1, 4}, {0, 0}, {2, 2}} {
 		start := sample.start
 		t.Run(fmt.Sprintf("start_%d", start), func(t *testing.T) {
@@ -204,12 +258,33 @@ func TestTemporaryChangeEffectiveDateAudit(t *testing.T) {
 				}
 				period := before.Periods[0]
 				edit := assignments.Change{Employee: employee.ID, Author: u.ID, ID: period.ID, Action: "editar", Save: requests.Save{Version: period.Version, Temporary: true, Effective: date(4), End: date(10)}}
+				if start < 0 {
+					invalidDate := edit
+					invalidDate.Effective = date(-1)
+					var invalid assignments.Invalid
+					if err := invalidDate.Apply(tx); !errors.As(err, &invalid) || invalid.Field != "effective" {
+						return fmt.Errorf("expected effective date error, got %v", err)
+					}
+				}
+				if start >= 0 {
+					var invalid assignments.Invalid
+					if err := edit.Apply(tx); !errors.As(err, &invalid) || invalid.Field != "form" {
+						return fmt.Errorf("expected invalid effective date, got %v", err)
+					}
+					edit.Effective = ""
+				}
 				if err := edit.Apply(tx); err != nil {
 					return err
 				}
 				after, err := assignments.Load(tx, employee.ID)
 				if err != nil {
 					return err
+				}
+				if start < 0 && (len(after.Periods) != 2 || after.Periods[1].End != date(3)) {
+					return errors.New("missing original interval")
+				}
+				if start >= 0 && (len(after.Periods) != 1 || after.Periods[0].ID != period.ID) {
+					return errors.New("unexpected split")
 				}
 				for _, p := range after.Periods {
 					if p.Temporary && p.End == date(10) {
